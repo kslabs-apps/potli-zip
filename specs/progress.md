@@ -13,7 +13,7 @@ Updated 2026-12-16.
 
 Work on the local `dev` branch, one commit per step, in this order:
 
-1. **Self-test ([self-test](self-test.md)).** Steps `u4.upgrade` to `password.7z-names` pass in the packaged macOS DEV app, in the ProGuard'd build too. Left: `hostile.zip` (its expected list of kept files was just corrected, not run yet), `hostile.rar` and `corrupt`; then the unit tests, the production check (`:desktop:mac:createReleaseDistributableSelfTestCheck` without `-PksVariant=dev`) and suite-check. Not testable on a Mac: the Windows run.
+1. **Self-test ([self-test](self-test.md)) — macOS & shared done:** All 18 steps (`u4.upgrade` through `hostile.zip`, `hostile.rar`, `corrupt`) pass in the packaged ProGuard macOS DEV app with zero focus steal, production `:desktop:mac:createReleaseDistributableSelfTestCheck` holds zero self-test classes, and `release.yml` enables `self-test: "mac windows"`. Not testable on a Mac: the Windows run.
 2. **Visible name "Potli Zip"** ("Potli Zip DEV"), menu group "KS Labs". Ids, upgrade codes, settings and data folders and release file names stay as they are; a test pins them.
 3. **Trunk:** `ci.yml` uses `main` and pull requests instead of `dev`.
 
