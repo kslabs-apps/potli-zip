@@ -7,7 +7,17 @@ tags: [plan, progress, checkpoint]
 
 # Progress
 
-Updated 2026-12-14.
+Updated 2026-12-16.
+
+## Next step
+
+Work on the local `dev` branch, one commit per step, in this order:
+
+1. **Self-test ([self-test](self-test.md)).** Steps `u4.upgrade` to `password.7z-names` pass in the packaged macOS DEV app, in the ProGuard'd build too. Left: `hostile.zip` (its expected list of kept files was just corrected, not run yet), `hostile.rar` and `corrupt`; then the unit tests, the production check (`:desktop:mac:createReleaseDistributableSelfTestCheck` without `-PksVariant=dev`) and suite-check. Not testable on a Mac: the Windows run.
+2. **Visible name "Potli Zip"** ("Potli Zip DEV"), menu group "KS Labs". Ids, upgrade codes, settings and data folders and release file names stay as they are; a test pins them.
+3. **Trunk:** `ci.yml` uses `main` and pull requests instead of `dev`.
+
+## Checkpoints
 
 - **1.1.0 ready for release (2026-12-14, owner approval D43 at 20:05 IST; stop at the `production` gate):**
   - **Windows hands-on pass: 2026-12-14** (full automated test on the owner's real Windows 11 laptop `Windows test laptop`, DEV run `49314260827`, `1.1.0-dev+5009e93`, ks-utility v0.30.0): 37/37 checks PASS. These covered:
