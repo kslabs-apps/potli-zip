@@ -1,10 +1,10 @@
 package com.ks.zipextractor.mac
 
 import com.ks.zipextractor.desktop.DesktopConfig
+import com.ks.zipextractor.desktop.DesktopStart
 import com.ks.zipextractor.desktop.DesktopVariant
 import com.ks.zipextractor.desktop.ExternalOpen
 import com.ks.zipextractor.desktop.commandLineFiles
-import com.ks.zipextractor.desktop.runDesktopApp
 import java.awt.Desktop
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -14,14 +14,14 @@ fun main(args: Array<String>) {
     System.setProperty("apple.laf.useScreenMenuBar", "true")
     System.setProperty("apple.awt.application.name", DesktopVariant.appName)
 
-    if (Desktop.isDesktopSupported()) {
+    if (!DesktopStart.testing && Desktop.isDesktopSupported()) {
         val desktop = Desktop.getDesktop()
         if (desktop.isSupported(Desktop.Action.APP_OPEN_FILE)) {
             desktop.setOpenFileHandler { event -> ExternalOpen.open(event.files) }
         }
     }
 
-    runDesktopApp(
+    DesktopStart.run(
         DesktopConfig(
             systemLanguages = preferredLanguages(),
             initialFiles = commandLineFiles(args),

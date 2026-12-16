@@ -1,0 +1,20 @@
+[
+  "u4.upgrade",
+  "u1.language",
+  "u2.theme",
+  "u3.window",
+  "menu",
+  "create.zip",
+  "list",
+  "test",
+  "extract.all",
+  "extract.selected",
+  "create.7z",
+  "create.tar-gz",
+  "rar",
+  "password.zip",
+  "password.7z-names",
+  "hostile.zip",
+  "hostile.rar",
+  "corrupt"
+]

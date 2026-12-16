@@ -60,6 +60,9 @@ jobs:
       ci-workflow: "ci.yml"
       ci-tested: "mac windows"
       size-budgets: "specs/budgets.json"
+      # The DEV build of the same commit must pass its built-in self-test on both systems before
+      # anything is drafted (specs/self-test.md; the steps are in selftest-required.json).
+      self-test: "mac windows"
       native-cache-env: "ARCHIVE_ENGINE_NATIVE_CACHE"
       native-cache-paths: |
         ks-utility/kotlin/archive-engine/build/native-cache

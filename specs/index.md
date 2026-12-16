@@ -11,6 +11,10 @@ okf_version: "0.2"
 
 * [DEV automation hook](dev-automation.md) - How device tests drive a KS ZipExtractor DEV build on Windows and macOS without pixel clicks, through command files and a state report.
 
+# Specifications
+
+* [Built-in self-test](self-test.md) - How a KS ZipExtractor DEV build tests itself (`KS_SELFTEST=1`), what each step checks, how to run it, and how production builds are kept free of it.
+
 # Policies
 
 * [Dependencies](dependencies.md) - Third-party dependencies kept to the minimum and how ks-utility modules are wired.

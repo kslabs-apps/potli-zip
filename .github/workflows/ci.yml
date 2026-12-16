@@ -3,7 +3,8 @@ name: CI
 # Checks every push to dev (not main or tags: those commits were checked on dev), every pull
 # request, and a manual run (Actions > CI > Run workflow):
 #   linux    shared tests, Detekt/check, localization checks
-#   macos    shared + desktop tests, macOS compile, unsigned .dmg + size report, DEV .app bundle check
+#   macos    manual run only (a push or pull request never waits for a macOS runner): shared + desktop
+#            tests, macOS compile, unsigned .dmg + size report, DEV .app bundle check
 #   windows  shared + desktop tests, Windows compile, unsigned .msi + size report, DEV .msi upgrade check
 # Runner images use explicit named versions (never -latest) and actions are pinned by full SHA.
 
@@ -103,7 +104,7 @@ jobs:
           retention-days: 14
 
   macos:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 45
     steps:

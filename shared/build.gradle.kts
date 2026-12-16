@@ -6,6 +6,10 @@ plugins {
     alias(libs.plugins.compose.multiplatform)
 }
 
+// A DEV build (-PksVariant=dev) starts through src/desktopDev, which holds the built-in self-test; a
+// production build compiles src/desktopProd instead and has none of it (specs/self-test.md).
+val dev = providers.gradleProperty("ksVariant").orNull == "dev"
+
 kotlin {
     jvmToolchain(17)
 
@@ -27,6 +31,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
         val desktopMain by getting {
+            kotlin.srcDir(if (dev) "src/desktopDev/kotlin" else "src/desktopProd/kotlin")
             dependencies {
                 api(libs.ks.archive.engine)
                 implementation(libs.ks.utility)
@@ -36,6 +41,9 @@ kotlin {
                 implementation(libs.jna)
                 implementation(libs.kotlinx.coroutines.swing)
             }
+        }
+        if (dev) {
+            desktopMain.dependencies { implementation(libs.ks.utility.selftest) }
         }
         val desktopTest by getting {
             dependencies {
@@ -48,6 +56,10 @@ kotlin {
         }
     }
 }
+
+// The interface tests start AWT, which on macOS makes the test process the active app and takes the
+// keyboard from whoever is working. As a background app it never does.
+tasks.withType<Test>().configureEach { systemProperty("apple.awt.UIElement", "true") }
 
 // ---- Interface text: ks-utility language files -> Compose resources ------------------------------
 val langTool = rootProject.file("ks-utility/typescript/tools/lang.mjs")

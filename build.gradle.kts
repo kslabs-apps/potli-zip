@@ -86,6 +86,24 @@ run {
     }
 }
 
+// The built-in self-test belongs in DEV builds only (specs/self-test.md): the jars of every packaged
+// app are read, before its installer is made.
+for (module in listOf(":desktop:mac", ":desktop:windows")) {
+    findProject(module)?.afterEvaluate {
+        for ((distributable, folder, installers) in listOf(
+            Triple("createDistributable", "main", setOf("packageDmg", "packageMsi")),
+            Triple("createReleaseDistributable", "main-release", setOf("packageReleaseDmg", "packageReleaseMsi")),
+        )) {
+            val check = tasks.register<CheckSelfTestPlacement>("${distributable}SelfTestCheck") {
+                dependsOn(distributable)
+                dev.set(devVariant)
+                appImage.from(layout.buildDirectory.dir("compose/binaries/$folder/app"))
+            }
+            tasks.matching { it.name in installers }.configureEach { dependsOn(check) }
+        }
+    }
+}
+
 // The rules themselves, checked with every test run (:shared:check).
 tasks.register<TestReleaseVersionRules>("testReleaseVersionRules")
 
@@ -108,6 +126,31 @@ object ReleaseVersions {
         !dev && "-dev" in found -> "$file reports the DEV version $found"
         found != expected -> "$file reports $found, not $expected"
         else -> null
+    }
+}
+
+abstract class CheckSelfTestPlacement : DefaultTask() {
+    @get:Input abstract val dev: Property<Boolean>
+    @get:Internal abstract val appImage: ConfigurableFileCollection
+
+    @TaskAction fun check() {
+        val jars = appImage.files.flatMap { it.walkTopDown() }.filter { it.isFile && it.extension == "jar" }
+        if (jars.isEmpty()) throw GradleException("No packaged jars in ${appImage.files}")
+        val found = mutableListOf<String>()
+        var classes = 0
+        for (jar in jars) java.util.zip.ZipFile(jar).use { zip ->
+            for (entry in zip.entries()) {
+                if (!entry.name.startsWith("com/ks/") || !entry.name.endsWith(".class")) continue
+                classes++
+                // The class itself, or any use of it or of its variables in another class.
+                val bytes = zip.getInputStream(entry).readBytes().toString(Charsets.ISO_8859_1)
+                if (entry.name.contains("selftest", ignoreCase = true) || "/selftest/" in bytes || "KS_SELFTEST" in bytes) found += entry.name
+            }
+        }
+        if (classes == 0) throw GradleException("None of the app's own classes found in ${appImage.files}")
+        if (dev.get() && found.isEmpty()) throw GradleException("The DEV build has no built-in self-test")
+        if (!dev.get() && found.isNotEmpty()) throw GradleException("A production build must not hold the self-test: ${found.take(10)}")
+        logger.lifecycle("Self-test classes among the app's $classes: ${found.size} (${if (dev.get()) "DEV" else "production"})")
     }
 }
 
