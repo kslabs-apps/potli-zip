@@ -26,6 +26,7 @@ ks-utility = { module = "com.ks:utility" }
 ks-utility-app-update = { module = "com.ks:utility-app-update" }
 ks-utility-lang = { module = "com.ks:utility-lang" }
 ks-utility-theme = { module = "com.ks:utility-theme" }
+ks-utility-selftest = { module = "com.ks:utility-selftest" }
 ks-archive-engine = { module = "com.ks:archive-engine" }
 
 [plugins]

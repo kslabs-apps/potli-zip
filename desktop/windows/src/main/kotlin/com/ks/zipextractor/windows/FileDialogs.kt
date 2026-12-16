@@ -26,7 +26,7 @@ internal object FileDialogs {
                 result.fold(
                     onSuccess = onPicked,
                     onFailure = {
-                        System.err.println("KS ZipExtractor: Windows folder picker unavailable ($it)")
+                        System.err.println("Potli Zip: Windows folder picker unavailable ($it)")
                         val chooser = JFileChooser(suggestedDir).apply { fileSelectionMode = JFileChooser.DIRECTORIES_ONLY }
                         val picked = if (chooser.showOpenDialog(owner) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
                         onPicked(picked)
@@ -44,7 +44,7 @@ internal object FileDialogs {
                 result.fold(
                     onSuccess = onPicked,
                     onFailure = {
-                        System.err.println("KS ZipExtractor: Windows file picker unavailable ($it)")
+                        System.err.println("Potli Zip: Windows file picker unavailable ($it)")
                         val chooser = JFileChooser(suggestedDir).apply {
                             fileSelectionMode = JFileChooser.FILES_ONLY
                             isMultiSelectionEnabled = allowMultiple
@@ -69,7 +69,7 @@ internal object FileDialogs {
                 result.fold(
                     onSuccess = onPicked,
                     onFailure = {
-                        System.err.println("KS ZipExtractor: Windows save picker unavailable ($it)")
+                        System.err.println("Potli Zip: Windows save picker unavailable ($it)")
                         val suggested = File(suggestedPath)
                         val chooser = JFileChooser(suggested.parentFile).apply { selectedFile = suggested }
                         val picked = if (chooser.showSaveDialog(owner) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null

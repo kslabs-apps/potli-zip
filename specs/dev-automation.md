@@ -1,7 +1,7 @@
 ---
 type: Playbook
 title: DEV automation hook
-description: How device tests drive a KS ZipExtractor DEV build on Windows and macOS without pixel clicks, through command files and a state report.
+description: How device tests drive a Potli Zip DEV build on Windows and macOS without pixel clicks, through command files and a state report.
 tags: [testing, dev, automation, windows, macos]
 ---
 

@@ -1,5 +1,5 @@
 {
-  "name": "KS ZipExtractor",
+  "name": "Potli Zip",
   "group": "desktop",
   "icon": "archive",
   "platforms": ["macos", "windows"],

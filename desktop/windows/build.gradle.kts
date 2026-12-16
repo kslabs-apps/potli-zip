@@ -44,14 +44,14 @@ compose.desktop {
         mainClass = "com.ks.zipextractor.windows.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
-            packageName = if (dev) "KS ZipExtractor DEV" else "KS ZipExtractor"
+            packageName = if (dev) "Potli Zip DEV" else "Potli Zip"
             packageVersion = installerVersion
-            description = "KS ZipExtractor, a fast local-first archive extractor and creator"
+            description = "Potli Zip, a fast local-first archive extractor and creator"
             vendor = "KS-Suite"
             modules("java.prefs", "java.desktop", "java.net.http", "jdk.unsupported", "jdk.accessibility", "jdk.crypto.ec")
             windows {
                 menu = true
-                menuGroup = "KS-Suite"
+                menuGroup = "KS Labs"
                 iconFile.set(project.file(if (dev) "packaging/icon-dev.ico" else "packaging/icon.ico"))
                 shortcut = true
                 dirChooser = true

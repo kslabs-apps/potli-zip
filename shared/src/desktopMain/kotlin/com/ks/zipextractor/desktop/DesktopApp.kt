@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -23,6 +26,7 @@ import androidx.compose.ui.window.MenuScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.ks.zipextractor.archive.RealArchiveGateway
@@ -48,6 +52,7 @@ import com.ks.zipextractor.resources.menu_quit
 import com.ks.zipextractor.resources.menu_view
 import com.ks.zipextractor.resources.menu_window
 import com.ks.zipextractor.resources.menu_zoom
+import com.ks.zipextractor.settings.SettingsStore
 import com.ks.zipextractor.settings.ThemeSetting
 import com.ks.zipextractor.theme.ThemeModeSetting
 import com.ks.zipextractor.ui.PlatformHost
@@ -76,7 +81,7 @@ interface DesktopIntegration {
     fun onFileOpened(file: File) {}
 }
 
-class DesktopConfig(
+data class DesktopConfig(
     val systemLanguages: List<String>,
     val initialFiles: List<File> = emptyList(),
     val systemAppMenu: Boolean = false,
@@ -105,11 +110,33 @@ object ExternalOpen {
 fun commandLineFiles(args: Array<String>): List<File> =
     args.filter { it.isNotBlank() && !it.startsWith("--") }.map(::File)
 
-fun runDesktopApp(config: DesktopConfig) {
+/**
+ * Runs the real window under a test's control: with its own settings, never focused. Only a DEV
+ * build's start code makes one (specs/self-test.md); production starts without it.
+ */
+interface DesktopHarness {
+    val settings: SettingsStore
+
+    /** The window exists and is not on screen yet; it is shown when this returns. */
+    suspend fun beforeShow()
+
+    /** Runs beside the open window, on the UI thread. */
+    suspend fun drive(ui: DesktopUi)
+}
+
+class DesktopUi(
+    val app: ZipExtractorState,
+    val window: ComposeWindow,
+    val windowState: WindowState,
+    val isDark: () -> Boolean,
+    val quit: () -> Unit,
+)
+
+fun runDesktopApp(config: DesktopConfig, harness: DesktopHarness? = null) {
     ExternalOpen.open(config.initialFiles)
-    application {
+    application(exitProcessOnExit = harness == null) {
         val gateway = remember { RealArchiveGateway() }
-        val settings = remember { PrefsSettingsStore() }
+        val settings = remember { harness?.settings ?: PrefsSettingsStore() }
         val restored = remember { loadBounds(settings)?.let { clampToScreens(it, currentScreens()) } }
         val windowState = rememberWindowState(
             size = restored?.let { DpSize(it.width.dp, it.height.dp) } ?: DpSize(1080.dp, 700.dp),
@@ -149,10 +176,13 @@ fun runDesktopApp(config: DesktopConfig) {
         // DEV automation only: what the state report shows of the menu bar and the theme in effect.
         val devMenuTitles = remember { mutableStateOf(emptyList<String>()) }
         val devDark = remember { mutableStateOf(false) }
+        var shown by remember { mutableStateOf(harness == null) }
 
         Window(
             onCloseRequest = quit,
             state = windowState,
+            visible = shown,
+            focusable = harness == null,
             title = DesktopVariant.appName,
             icon = windowIcon,
             onPreviewKeyEvent = remember { windowShortcutHandler(config.ownMenuBar) { menusNow[0] } },
@@ -170,6 +200,10 @@ fun runDesktopApp(config: DesktopConfig) {
                         window.toFront()
                     },
                 )
+            }
+
+            harness?.let {
+                LaunchedEffect(Unit) { it.drive(DesktopUi(app, window, windowState, { devDark.value }, quit)) }
             }
 
             StateReport.target(DesktopVariant.isDev)?.let { file ->
@@ -311,6 +345,13 @@ fun runDesktopApp(config: DesktopConfig) {
                         ZipExtractorApp(app)
                     }
                 }
+            }
+        }
+
+        harness?.let {
+            LaunchedEffect(Unit) {
+                it.beforeShow()
+                shown = true
             }
         }
     }

@@ -1,4 +1,4 @@
-# KS ZipExtractor
+# Potli Zip
 
 [Read in English](README.md) · हिंदी
 
@@ -6,7 +6,7 @@
 
 ## यह क्या करता है
 
-KS ZipExtractor आपके कंप्यूटर पर आर्काइव फ़ाइलें खोलता, जांचता, एक्सट्रैक्ट करता और बनाता है। यह ZIP (WinZip AES-256 सहित), RAR4 और RAR5 (मल्टी-वॉल्यूम `.part01.rar` और `.r00` सहित), 7z (AES-256 और स्प्लिट `.7z.001` सहित), TAR, TAR.GZ, TAR.BZ2, TAR.XZ और सिंगल कंप्रेस्ड फ़ाइलें (`.gz`, `.bz2`, `.xz`) सपोर्ट करता है। यह मुफ़्त है, ऑफ़लाइन काम करता है, और इसमें न विज्ञापन हैं और न ट्रैकिंग।
+Potli Zip आपके कंप्यूटर पर आर्काइव फ़ाइलें खोलता, जांचता, एक्सट्रैक्ट करता और बनाता है। यह ZIP (WinZip AES-256 सहित), RAR4 और RAR5 (मल्टी-वॉल्यूम `.part01.rar` और `.r00` सहित), 7z (AES-256 और स्प्लिट `.7z.001` सहित), TAR, TAR.GZ, TAR.BZ2, TAR.XZ और सिंगल कंप्रेस्ड फ़ाइलें (`.gz`, `.bz2`, `.xz`) सपोर्ट करता है। यह मुफ़्त है, ऑफ़लाइन काम करता है, और इसमें न विज्ञापन हैं और न ट्रैकिंग।
 
 ## प्लेटफ़ॉर्म
 
@@ -19,7 +19,7 @@ KS ZipExtractor आपके कंप्यूटर पर आर्काइ�
 
 हर वर्ज़न [Releases पेज](https://github.com/kslabs-apps/potli-zip/releases) पर है। हर रिलीज़ में एक `SHA256SUMS` फ़ाइल होती है। डाउनलोड जांचने के लिए उसकी चेकसम को उस फ़ाइल की लाइन से मिलाएं: macOS पर `shasum -a 256 <फ़ाइल>` चलाएं; Windows पर PowerShell में `Get-FileHash -Algorithm SHA256 <फ़ाइल>` चलाएं।
 
-**macOS:** `.dmg` खोलें और **KS ZipExtractor** को **Applications** में खींचें। अगर macOS कहे कि ऐप खुल नहीं सकता, तो **Done** चुनें (Move to Trash नहीं), फिर **System Settings → Privacy & Security** खोलें, **Open Anyway** पर क्लिक करें और पुष्टि करें।
+**macOS:** `.dmg` खोलें और **Potli Zip** को **Applications** में खींचें। अगर macOS कहे कि ऐप खुल नहीं सकता, तो **Done** चुनें (Move to Trash नहीं), फिर **System Settings → Privacy & Security** खोलें, **Open Anyway** पर क्लिक करें और पुष्टि करें।
 
 **Windows:** `.msi` इंस्टॉलर चलाएं। अगर SmartScreen "Windows protected your PC" दिखाए, तो **More info → Run anyway** चुनें।
 
@@ -49,7 +49,7 @@ KS ZipExtractor आपके कंप्यूटर पर आर्काइ�
 
 ## निजता
 
-KS ZipExtractor में न विज्ञापन हैं, न एनालिटिक्स और न क्रैश रिपोर्टिंग। आपके आर्काइव, एक्सट्रैक्ट की गई फ़ाइलें और पासवर्ड कभी आपके कंप्यूटर से बाहर नहीं जाते। **पासवर्ड कभी डिस्क पर सेव नहीं होते।** आपकी सेटिंग्स और हाल के आर्काइव की सूची आपके कंप्यूटर पर ही रहती है। नेटवर्क का उपयोग सिर्फ़ रोज़ GitHub (`api.github.com`) से नए ऐप अपडेट जांचने के लिए होता है।
+Potli Zip में न विज्ञापन हैं, न एनालिटिक्स और न क्रैश रिपोर्टिंग।
 
 ## दिक्कत हो तो
 
@@ -61,5 +61,5 @@ KS ZipExtractor में न विज्ञापन हैं, न एना�
 
 ## अनइंस्टॉल और डेटा कहां रहता है
 
-- **macOS:** **KS ZipExtractor** को Bin में खींचें। सेटिंग्स `~/Library/Preferences/com.ks.zipextractor.plist` में और कैश `~/Library/Caches/com.ks.zipextractor/` में रहती हैं।
-- **Windows:** **Settings → Apps → Installed apps → KS ZipExtractor → Uninstall**। सेटिंग्स यूज़र के अनुसार Windows Registry में `HKCU\Software\JavaSoft\Prefs\com\ks\zipextractor` में और कैश `%LOCALAPPDATA%\KS ZipExtractor` में रहती हैं। अनइंस्टॉल करने से आपके आर्काइव या निकाली गई फ़ाइलें नहीं हटतीं।
+- **macOS:** **Potli Zip** को Bin में खींचें। सेटिंग्स `~/Library/Preferences/com.ks.zipextractor.plist` में और कैश `~/Library/Caches/com.ks.zipextractor/` में रहती हैं।
+- **Windows:** **Settings → Apps → Installed apps → Potli Zip → Uninstall**। सेटिंग्स यूज़र के अनुसार Windows Registry में `HKCU\Software\JavaSoft\Prefs\com\ks\zipextractor` में और कैश `%LOCALAPPDATA%\KS ZipExtractor` में रहती हैं। अनइंस्टॉल करने से आपके आर्काइव या निकाली गई फ़ाइलें नहीं हटतीं।

@@ -1,7 +1,7 @@
 name: Release
 
 # The release workflow is shared by every KS-Suite Kotlin app and lives in ks-utility
-# (specs/release-workflow.md there). This file wires KS ZipExtractor's macOS and Windows targets.
+# (specs/release-workflow.md there). This file wires Potli Zip's macOS and Windows targets.
 #
 #   Tag push vMAJOR.MINOR.PATCH   Builds signed macOS .dmg and Windows .msi, checks size budgets
 #                                 and built versions, and publishes the GitHub Release.
@@ -36,8 +36,8 @@ concurrency:
 
 jobs:
   release:
-    # Shared release workflow pinned to ks-utility @main for production releases.
-    uses: kslabs-apps/ks-utility/.github/workflows/kotlin-app-release.yml@main
+    # Shared release workflow pinned to ks-utility @release for production releases.
+    uses: kslabs-apps/ks-utility/.github/workflows/kotlin-app-release.yml@release
     permissions:
       contents: write
       id-token: write
@@ -47,7 +47,8 @@ jobs:
       platform: ${{ inputs.platform || 'all' }}
       production-commit: ${{ inputs.production-commit }}
       app-name: ks-zipextractor
-      display-name: KS ZipExtractor
+      display-name: Potli Zip
+      renamed-from: "KS ZipExtractor"
       mac-module: ":desktop:mac"
       windows-module: ":desktop:windows"
       # Windows left Beta with 1.1.0 (owner D42, 2026-12-14) after the full automated test on the
@@ -60,6 +61,9 @@ jobs:
       ci-workflow: "ci.yml"
       ci-tested: "mac windows"
       size-budgets: "specs/budgets.json"
+      # The DEV build of the same commit must pass its built-in self-test on both systems before
+      # anything is drafted (specs/self-test.md; the steps are in selftest-required.json).
+      self-test: "mac windows"
       native-cache-env: "ARCHIVE_ENGINE_NATIVE_CACHE"
       native-cache-paths: |
         ks-utility/kotlin/archive-engine/build/native-cache

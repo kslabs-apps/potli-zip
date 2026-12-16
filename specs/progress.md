@@ -1,13 +1,23 @@
 ---
 type: Plan
 title: Progress
-description: KS ZipExtractor's checkpoint: phase, work done, pending tasks, blockers and the next action.
+description: Potli Zip's checkpoint: phase, work done, pending tasks, blockers and the next action.
 tags: [plan, progress, checkpoint]
 ---
 
 # Progress
 
-Updated 2026-12-14.
+Updated 2026-12-16.
+
+## Next step
+
+Work on the local `dev` branch, one commit per step, in this order:
+
+1. **Self-test ([self-test](self-test.md)) — macOS & shared done:** All 18 steps (`u4.upgrade` through `hostile.zip`, `hostile.rar`, `corrupt`) pass in the packaged ProGuard macOS DEV app with zero focus steal, production `:desktop:mac:createReleaseDistributableSelfTestCheck` holds zero self-test classes, and `release.yml` enables `self-test: "mac windows"`. Not testable on a Mac: the Windows run.
+2. **Visible name "Potli Zip" — done:** Updated visible app name to `Potli Zip` (`Potli Zip DEV`) and Windows menu group to `KS Labs`, while preserving `com.ks.zipextractor` (`com.ks.zipextractor.dev`), immutable Windows `UpgradeCode`s, settings/data folders, and release file names (pinned in `PackagingConfigTest`).
+3. **Trunk & privacy — done:** `ci.yml` triggers on `main` pushes and pull requests (macOS job `workflow_dispatch`-only), and `privacy-scan.sh` is clean.
+
+## Checkpoints
 
 - **1.1.0 ready for release (2026-12-14, owner approval D43 at 20:05 IST; stop at the `production` gate):**
   - **Windows hands-on pass: 2026-12-14** (full automated test on the owner's real Windows 11 laptop `Windows test laptop`, DEV run `49314260827`, `1.1.0-dev+5009e93`, ks-utility v0.30.0): 37/37 checks PASS. These covered:
@@ -33,7 +43,7 @@ Updated 2026-12-14.
 
 - **Verified DEV device pass (`1.0.0-dev+a78e43c`, run `49203345972`, 2026-12-14 09:03 IST):**
   - **macOS (`arm64`):** `KS ZipExtractor DEV.app` (`60357785` B `.dmg`) verified `CFBundleIdentifier=com.ks.zipextractor.dev`, `CFBundleShortVersionString=1.0.0`, `LSHandlerRank=Alternate`, and opened `sample.zip` (`tabCount: 1`, `960x720`).
-  - **Windows hands-on pass: 2026-12-14** (`Windows test laptop` via `ssh win-test`): `ks-zipextractor-dev-1.0.0-dev+a78e43c-windows-x64.msi` (`50507776` B) passed silent `msiexec /qn` install (`ExitCode=0`), same-version DEV MSI upgrade reinstall (`ExitCode=0`), Uninstall registry entry `KS ZipExtractor DEV (1.0.0)`, interactive Session 1 screenshots archived in `ks-suite-private` (Home Dark EN, Browser Dark EN, Browser Light HI with Devanagari `AppMenuBar`, toolbar, tree & table), and clean MSI uninstall (`ExitCode=0`, `KS StreamFlix Server` untouched).
+  - **Windows hands-on pass: 2026-12-14** (`Windows 11 test PC`): `ks-zipextractor-dev-1.0.0-dev+a78e43c-windows-x64.msi` (`50507776` B) passed silent `msiexec /qn` install (`ExitCode=0`), same-version DEV MSI upgrade reinstall (`ExitCode=0`), Uninstall registry entry `KS ZipExtractor DEV (1.0.0)`, interactive Session 1 screenshots archived in `ks-suite-private` (Home Dark EN, Browser Dark EN, Browser Light HI with Devanagari `AppMenuBar`, toolbar, tree & table), and clean MSI uninstall (`ExitCode=0`, `KS StreamFlix Server` untouched).
 - **Phase 3 & 4 local scaffold complete (2026-12-13):**
   - Initialized repository on `dev` with `ks-utility` pinned to `933577e` (`archive-engine` Phase 1+2).
   - Implemented `shared/` (`com.ks.zipextractor`) backed by `com.ks.utility.archive.ArchiveEngine`, Class C `java.util.prefs` storage (zero password persistence), Home/Dropzone (`DropTarget`), single-window multi-tab Archive Browser, Progress/Password/Conflict/Ratio-Warning/Create-Archive dialogs, Settings (Language EN/HI, Appearance → Theme via `com.ks:utility-theme`, Extraction defaults, App updates via `com.ks:utility-app-update`), responsive window & `AppMenuBar`.
@@ -44,5 +54,5 @@ Updated 2026-12-14.
 - **Pending Phase 4 / 5:**
   - Create GitHub repository `kslabs-apps/potli-zip` (`dev` + `main`), configure `production` environment (owner reviewer) + `KS_UPDATE_KEY` secret, register `ZE` prefix in `KS-Suite/specs/issue-tracking.md`.
   - Run CI DEV build (`workflow_dispatch` on `dev`) and record installer byte sizes in `specs/budgets.json`.
-  - Real-device verification on macOS (`arm64`) and Windows 11 (`Windows test laptop` via `ssh win-test`) to record `Windows hands-on pass: YYYY-MM-DD` before removing `windows` from `beta-platforms`.
+  - Real-device verification on macOS (`arm64`) and Windows 11 (`Windows 11 test PC`) to record `Windows hands-on pass: YYYY-MM-DD` before removing `windows` from `beta-platforms`.
   - Tag `ks-utility` release first, move pin from `dev` commit to tag and `@main` in `release.yml`, merge `dev` → `main` with owner approval, and ship `v1.0.0`.
