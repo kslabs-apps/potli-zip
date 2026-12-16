@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fast DEV fix loop for KS ZipExtractor (desktop-only: macOS locally, macOS + Windows in CI).
+# Fast DEV fix loop for Potli Zip (desktop-only: macOS locally, macOS + Windows in CI).
 #
 #   scripts/dev-loop.sh [mac]        test what changed and install the DEV app on this Mac
 #   scripts/dev-loop.sh --all-tests  run every test before building
@@ -58,7 +58,7 @@ forget_app() {
 }
 
 install_mac() {
-    local app_name="KS ZipExtractor DEV.app"
+    local app_name="Potli Zip DEV.app"
     local home="${HOME:?HOME is not set}"
     [[ "$home" == /Users/* && "$home" != *".."* ]] || { echo "unexpected HOME: $home" >&2; return 1; }
     local dest="$home/Applications/aiDevTest"
@@ -72,7 +72,7 @@ install_mac() {
     if pgrep -f "$running" > /dev/null; then
         osascript -e 'tell application id "com.ks.zipextractor.dev" to quit' || true
         for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -f "$running" > /dev/null || break; sleep 0.5; done
-        ! pgrep -f "$running" > /dev/null || { echo "KS ZipExtractor DEV is still running: quit it and run again." >&2; return 1; }
+        ! pgrep -f "$running" > /dev/null || { echo "Potli Zip DEV is still running: quit it and run again." >&2; return 1; }
     fi
     rm -rf "$previous"
     mkdir -p "$previous"
@@ -119,7 +119,7 @@ if [[ -n "$ci" ]]; then
     mkdir -p "$mount"
     hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$dmg" > /dev/null
     failed=0
-    install_mac "$mount/KS ZipExtractor DEV.app" 1 || failed=1
+    install_mac "$mount/Potli Zip DEV.app" 1 || failed=1
     hdiutil detach "$mount" > /dev/null
     [[ $failed -eq 0 ]] || exit 1
     phase "Done"
@@ -146,5 +146,5 @@ phase "Build $dev_version"
 ./gradlew -q :desktop:mac:createDistributable "${props[@]}"
 
 phase "Install"
-install_mac "desktop/mac/build/compose/binaries/main/app/KS ZipExtractor DEV.app" ""
+install_mac "desktop/mac/build/compose/binaries/main/app/Potli Zip DEV.app" ""
 phase "Done"

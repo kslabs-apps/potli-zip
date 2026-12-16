@@ -491,7 +491,7 @@ internal class SelfTest(
 
         /** Names that stay in Latin letters in Hindi (ks-utility specs/hindi-style.md). */
         val LATIN = listOf(
-            "KS ZipExtractor", "DEV", "ZIP", "RAR", "7z", "TAR.GZ", "tar", "gz", "English", "AES-256", "WinZip", "GitHub",
+            "Potli Zip", "DEV", "ZIP", "RAR", "7z", "TAR.GZ", "tar", "gz", "English", "AES-256", "WinZip", "GitHub",
             "B", "KB", desktopAppVersion(),
         )
     }

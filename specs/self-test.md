@@ -1,7 +1,7 @@
 ---
 type: Specification
 title: Built-in self-test
-description: How a KS ZipExtractor DEV build tests itself (KS_SELFTEST=1), what each step checks, how to run it on macOS and Windows, and how production builds are kept free of it.
+description: How a Potli Zip DEV build tests itself (KS_SELFTEST=1), what each step checks, how to run it on macOS and Windows, and how production builds are kept free of it.
 tags: [testing, self-test, dev, macos, windows]
 ---
 
@@ -14,11 +14,11 @@ A DEV build started with `KS_SELFTEST=1` opens its real window, drives it throug
 ```bash
 ./gradlew -PksVariant=dev :desktop:mac:createReleaseDistributable     # the optimized DEV app, as the release workflow makes it
 node ks-utility/typescript/tools/run-selftest.mjs \
-  "desktop/mac/build/compose/binaries/main-release/app/KS ZipExtractor DEV.app/Contents/MacOS/KS ZipExtractor DEV" \
+  "desktop/mac/build/compose/binaries/main-release/app/Potli Zip DEV.app/Contents/MacOS/Potli Zip DEV" \
   --app ks-zipextractor --required selftest-required.json --shots build/selftest
 ```
 
-On Windows the same, with `:desktop:windows:createReleaseDistributable` and `desktop\windows\build\compose\binaries\main-release\app\KS ZipExtractor DEV\KS ZipExtractor DEV.exe`. The release workflow runs it on both systems on the installed DEV build of the same commit (`self-test: "mac windows"` in `release.yml`); without a PASS nothing is drafted.
+On Windows the same, with `:desktop:windows:createReleaseDistributable` and `desktop\windows\build\compose\binaries\main-release\app\Potli Zip DEV\Potli Zip DEV.exe`. The release workflow runs it on both systems on the installed DEV build of the same commit (`self-test: "mac windows"` in `release.yml`); without a PASS nothing is drafted.
 
 ## Steps
 

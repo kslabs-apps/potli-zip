@@ -24,7 +24,7 @@ val installerVersion = versionName.takeIf { (it.substringBefore('.').toIntOrNull
 
 // DEV builds (-PksVariant=dev) install side by side with production.
 val dev = providers.gradleProperty("ksVariant").orNull == "dev"
-val appName = if (dev) "KS ZipExtractor DEV" else "KS ZipExtractor"
+val appName = if (dev) "Potli Zip DEV" else "Potli Zip"
 
 compose.desktop {
     application {
@@ -38,7 +38,7 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg)
             packageName = appName
             packageVersion = installerVersion
-            description = "KS ZipExtractor, a fast local-first archive extractor and creator"
+            description = "Potli Zip, a fast local-first archive extractor and creator"
             vendor = "KS-Suite"
             modules("java.prefs", "java.desktop", "java.net.http", "jdk.unsupported", "jdk.crypto.ec")
             macOS {

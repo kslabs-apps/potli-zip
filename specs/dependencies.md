@@ -1,7 +1,7 @@
 ---
 type: Policy
 title: Dependencies
-description: Third-party dependencies are kept to the minimum; every library KS ZipExtractor uses and how ks-utility is wired.
+description: Third-party dependencies are kept to the minimum; every library Potli Zip uses and how ks-utility is wired.
 tags: [dependencies, gradle, policy]
 ---
 

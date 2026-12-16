@@ -1,5 +1,6 @@
 # 2026-12-16
 
+* **Visible rename to Potli Zip:** Updated the visible app name to `Potli Zip` (`Potli Zip DEV`), English/Hindi strings, `ks-suite.json`, `release.yml` (`display-name`), and Windows Start Menu group to `KS Labs`, while keeping `com.ks.zipextractor` (`com.ks.zipextractor.dev`), Windows `UpgradeCode`s, settings/data folders, and release file names unchanged (`PackagingConfigTest`).
 * **Built-in self-test:** new `self-test.md` (DEV builds test themselves with `KS_SELFTEST=1`; required for a release on macOS and Windows; production builds hold none of it); `dependencies.md`: `com.ks:utility-selftest`, DEV only, and JNA on macOS for it. CI runs its macOS job only when started by hand.
 
 # 2026-12-14

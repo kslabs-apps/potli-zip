@@ -1,8 +1,8 @@
-# KS ZipExtractor privacy policy
+# Potli Zip privacy policy
 
 Last updated: 13 December 2026
 
-KS ZipExtractor does not collect, store or share any personal data. It has no account, no analytics, no crash reporting and no ads.
+Potli Zip does not collect, store or share any personal data. It has no account, no analytics, no crash reporting and no ads.
 
 ## What stays on your device
 - The archives you inspect, extract or create are processed locally on your device and never uploaded.

@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: Progress
-description: KS ZipExtractor's checkpoint: phase, work done, pending tasks, blockers and the next action.
+description: Potli Zip's checkpoint: phase, work done, pending tasks, blockers and the next action.
 tags: [plan, progress, checkpoint]
 ---
 
@@ -14,7 +14,7 @@ Updated 2026-12-16.
 Work on the local `dev` branch, one commit per step, in this order:
 
 1. **Self-test ([self-test](self-test.md)) — macOS & shared done:** All 18 steps (`u4.upgrade` through `hostile.zip`, `hostile.rar`, `corrupt`) pass in the packaged ProGuard macOS DEV app with zero focus steal, production `:desktop:mac:createReleaseDistributableSelfTestCheck` holds zero self-test classes, and `release.yml` enables `self-test: "mac windows"`. Not testable on a Mac: the Windows run.
-2. **Visible name "Potli Zip"** ("Potli Zip DEV"), menu group "KS Labs". Ids, upgrade codes, settings and data folders and release file names stay as they are; a test pins them.
+2. **Visible name "Potli Zip" — done:** Updated visible app name to `Potli Zip` (`Potli Zip DEV`) and Windows menu group to `KS Labs`, while preserving `com.ks.zipextractor` (`com.ks.zipextractor.dev`), immutable Windows `UpgradeCode`s, settings/data folders, and release file names (pinned in `PackagingConfigTest`).
 3. **Trunk:** `ci.yml` uses `main` and pull requests instead of `dev`.
 
 ## Checkpoints

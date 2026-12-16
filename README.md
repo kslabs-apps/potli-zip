@@ -1,4 +1,4 @@
-# KS ZipExtractor
+# Potli Zip
 
 [हिंदी में पढ़ें](README.hi.md) · English
 
@@ -6,7 +6,7 @@
 
 ## What it does
 
-KS ZipExtractor opens, inspects, tests, extracts, and creates archives right on your computer. It supports ZIP (including WinZip AES-256), RAR4 and RAR5 (including multi-volume `.part01.rar` and `.r00`), 7z (including AES-256 and split `.7z.001`), TAR, TAR.GZ, TAR.BZ2, TAR.XZ, and single compressed files (`.gz`, `.bz2`, `.xz`), with smart single-root extraction and security checks against unsafe paths and decompression bombs. It is free, offline-first, and has no ads and no tracking.
+Potli Zip opens, inspects, tests, extracts, and creates archives right on your computer. It supports ZIP (including WinZip AES-256), RAR4 and RAR5 (including multi-volume `.part01.rar` and `.r00`), 7z (including AES-256 and split `.7z.001`), TAR, TAR.GZ, TAR.BZ2, TAR.XZ, and single compressed files (`.gz`, `.bz2`, `.xz`), with smart single-root extraction and security checks against unsafe paths and decompression bombs. It is free, offline-first, and has no ads and no tracking.
 
 ## Platforms
 
@@ -19,7 +19,7 @@ KS ZipExtractor opens, inspects, tests, extracts, and creates archives right on 
 
 Every release is on the [Releases page](https://github.com/kslabs-apps/potli-zip/releases). Each release includes a `SHA256SUMS` file. To verify a download, compare its SHA-256 checksum with the matching line in `SHA256SUMS`: on macOS run `shasum -a 256 <file>`; on Windows run `Get-FileHash -Algorithm SHA256 <file>` in PowerShell.
 
-**macOS:** open the `.dmg` and drag **KS ZipExtractor** into **Applications**. Because builds are not signed with an Apple Developer ID, if macOS says it cannot open the app, choose **Done** (not Move to Trash), open **System Settings → Privacy & Security**, click **Open Anyway**, and confirm.
+**macOS:** open the `.dmg` and drag **Potli Zip** into **Applications**. Because builds are not signed with an Apple Developer ID, if macOS says it cannot open the app, choose **Done** (not Move to Trash), open **System Settings → Privacy & Security**, click **Open Anyway**, and confirm.
 
 **Windows:** run the `.msi` installer. If SmartScreen shows "Windows protected your PC", choose **More info → Run anyway**.
 
@@ -49,20 +49,20 @@ Open **Settings** (the sliders icon at the top right, or **File → Settings** o
 
 ## Privacy
 
-KS ZipExtractor has no ads, no analytics, and no crash reporting. Your archives, extracted files, and passwords never leave your computer. **Passwords are never saved to disk.** Preferences (theme, language, extraction defaults, window position, and recent archive paths) stay locally per OS user. The only network request is the optional daily check against GitHub (`api.github.com`) for app updates.
+Potli Zip has no ads, no analytics, and no crash reporting. Your archives, extracted files, and passwords never leave your computer. **Passwords are never saved to disk.** Preferences (theme, language, extraction defaults, window position, and recent archive paths) stay locally per OS user. The only network request is the optional daily check against GitHub (`api.github.com`) for app updates.
 
 ## Troubleshooting
 
 - **macOS says the app cannot be opened:** see the **Open Anyway** steps in Download and install above; never click Move to Trash.
 - **Windows SmartScreen warns about the installer:** choose **More info → Run anyway** after verifying `SHA256SUMS`.
 - **Archive asks for a password or fails authentication:** re-enter the exact password (use the eye button to verify). WinZip AES-256 rejects damaged or wrong-password data instead of writing corrupted output.
-- **Decompression bomb or unsafe entry warning:** KS ZipExtractor automatically blocks path traversal (`../`) and symlink escapes, and pauses on suspiciously high compression ratios so you can abort before filling disk space.
+- **Decompression bomb or unsafe entry warning:** Potli Zip automatically blocks path traversal (`../`) and symlink escapes, and pauses on suspiciously high compression ratios so you can abort before filling disk space.
 - **Still stuck:** open an issue on the [GitHub Issues page](https://github.com/kslabs-apps/potli-zip/issues).
 
 ## Uninstall and where your data lives
 
-- **macOS:** drag **KS ZipExtractor** to the Bin. Preferences are stored in `~/Library/Preferences/com.ks.zipextractor.plist` (or `com.ks.zipextractor.dev.plist` for DEV), and caches in `~/Library/Caches/com.ks.zipextractor/`.
-- **Windows:** **Settings → Apps → Installed apps → KS ZipExtractor → Uninstall**. Preferences are stored per user in the Windows Registry under `HKCU\Software\JavaSoft\Prefs\com\ks\zipextractor` (`zipextractor-dev` for DEV), and caches in `%LOCALAPPDATA%\KS ZipExtractor`. Uninstalling never touches your archives or extracted files.
+- **macOS:** drag **Potli Zip** to the Bin. Preferences are stored in `~/Library/Preferences/com.ks.zipextractor.plist` (or `com.ks.zipextractor.dev.plist` for DEV), and caches in `~/Library/Caches/com.ks.zipextractor/`.
+- **Windows:** **Settings → Apps → Installed apps → Potli Zip → Uninstall**. Preferences are stored per user in the Windows Registry under `HKCU\Software\JavaSoft\Prefs\com\ks\zipextractor` (`zipextractor-dev` for DEV), and caches in `%LOCALAPPDATA%\KS ZipExtractor`. Uninstalling never touches your archives or extracted files.
 
 ---
 
@@ -79,7 +79,7 @@ Kotlin Multiplatform + Compose Desktop archive utility backed by `ks-utility:arc
 
 ```bash
 git clone --recurse-submodules https://github.com/kslabs-apps/potli-zip.git
-cd ks-zipextractor
+cd potli-zip
 ./gradlew :shared:desktopTest :shared:check
 ./gradlew :desktop:mac:run
 ```

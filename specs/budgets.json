@@ -1,5 +1,5 @@
 {
-  "about": "KS ZipExtractor installer size budgets (KS-Suite specs/performance-budgets.md).",
+  "about": "Potli Zip installer size budgets (KS-Suite specs/performance-budgets.md).",
   "updated": "2026-12-14",
   "budgets": {
     "macosArm64Dmg": 60394610,
