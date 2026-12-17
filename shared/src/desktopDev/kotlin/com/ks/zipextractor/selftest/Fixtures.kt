@@ -1,6 +1,7 @@
 package com.ks.zipextractor.selftest
 
 import com.ks.utility.selftest.SelfTestSandbox
+import com.ks.zipextractor.desktop.shortLocation
 import java.io.File
 import java.security.MessageDigest
 import java.util.Base64
@@ -32,8 +33,8 @@ internal class Fixtures(private val box: SelfTestSandbox, private val preference
     private val recent = plainZip(folder("previous"))
     val previousRecents: List<String> = listOf(recent.path, File(recent.parentFile, "deleted since.7z").path)
 
-    /** File names and paths the screens may show. */
-    val names: List<String> = previousRecents + listOf(recent.parent, folder("plain").path, recent.name, "deleted since.7z", source.name, "empty.dat", "inner folder", "numbers.bin", HINDI_FILE)
+    /** File names and paths the screens may show, also as [shortLocation] shows a folder inside the home folder (Windows' temporary one is). */
+    val names: List<String> = previousRecents + listOf(shortLocation(recent), recent.parent, shortLocation(File(folder("plain"), "any")), folder("plain").path, recent.name, "deleted since.7z", source.name, "empty.dat", "inner folder", "numbers.bin", HINDI_FILE)
 
     /** What 1.1.0 (and 1.0.0) wrote to its preferences: the same keys and value formats. */
     val previousSettings: Map<String, String> = mapOf(

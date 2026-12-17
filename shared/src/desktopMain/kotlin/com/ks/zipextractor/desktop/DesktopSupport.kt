@@ -13,10 +13,11 @@ import java.awt.dnd.DropTargetEvent
 import java.io.File
 import java.util.prefs.Preferences
 
+/** The folder [file] is in, with `~` for the home folder (a neighbour whose name only begins like it stays whole). */
 fun shortLocation(file: File): String {
     val parent = file.absoluteFile.parent ?: return ""
     val home = System.getProperty("user.home")
-    return if (parent.startsWith(home)) "~" + parent.removePrefix(home) else parent
+    return if (parent == home || parent.startsWith(home + File.separator)) "~" + parent.removePrefix(home) else parent
 }
 
 /** Class C preferences in `java.util.prefs` (plist on macOS, Registry on Windows). */

@@ -10,6 +10,7 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import com.ks.zipextractor.ui.MIN_WINDOW_HEIGHT_DP
 import com.ks.zipextractor.ui.MIN_WINDOW_WIDTH_DP
+import java.awt.Dimension
 
 /**
  * Remembers window placement, size, position, and native bounds before entering full screen
@@ -102,26 +103,16 @@ internal class FrameAccess(private val frame: java.awt.Frame) : WindowAccess {
     }
 }
 
-internal fun minimumPixels(scale: Float) =
-    kotlin.math.round(MIN_WINDOW_WIDTH_DP * scale).toInt() to kotlin.math.round(MIN_WINDOW_HEIGHT_DP * scale).toInt()
-
-internal fun atLeastMinimum(size: DpSize, scale: Float): DpSize {
-    val (w, h) = minimumPixels(scale)
-    return DpSize(size.width.coerceAtLeast(w.dp), size.height.coerceAtLeast(h.dp))
-}
-
-internal fun screenScale(frame: java.awt.Window): Float = windowUnitScale(
-    System.getProperty("os.name").orEmpty(),
-    runCatching { frame.graphicsConfiguration.defaultTransform.scaleX.toFloat() }.getOrDefault(1f),
-)
-
 /**
- * How many window units one dp is. On Windows the window unit can be one physical pixel, so the
- * display scale applies; macOS sizes windows in points (Retina reports scale 2), so it never does.
+ * The smallest window, in the window's own units. Java counts window sizes in scaled units on every system (points on
+ * macOS, display pixels divided by the scale on Windows), so one unit is one dp and the display's scale never applies:
+ * multiplying by it made the minimum 600x450 dp on a Windows display at 125% (ZE-008), and 960x720 on a Retina Mac (ZE-005).
  */
-// issue: ZE-005
-internal fun windowUnitScale(osName: String, transformScale: Float): Float =
-    if (osName.startsWith("Mac")) 1f else transformScale.takeIf { it >= 1f } ?: 1f
+internal val MINIMUM_WINDOW = Dimension(MIN_WINDOW_WIDTH_DP, MIN_WINDOW_HEIGHT_DP)
+
+/** Windows may hold the frame itself to less than [MINIMUM_WINDOW] at a scale above 100%, so the size is raised here too. */
+internal fun atLeastMinimum(size: DpSize): DpSize =
+    DpSize(size.width.coerceAtLeast(MIN_WINDOW_WIDTH_DP.dp), size.height.coerceAtLeast(MIN_WINDOW_HEIGHT_DP.dp))
 
 internal fun windowShortcutHandler(ownMenuBar: Boolean, menus: () -> List<TopMenu>): (KeyEvent) -> Boolean =
     { event -> ownMenuBar && handleMenuShortcut(menus(), event) }

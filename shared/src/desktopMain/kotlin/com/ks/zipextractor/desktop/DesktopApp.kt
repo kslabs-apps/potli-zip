@@ -68,7 +68,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Desktop
-import java.awt.Dimension
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
@@ -281,13 +280,11 @@ fun runDesktopApp(config: DesktopConfig, harness: DesktopHarness? = null) {
 
             // Enforce minimum 480x360 dp at every DPI scale and persist window bounds across restarts.
             LaunchedEffect(Unit) {
-                val scale = { screenScale(window) }
-                window.minimumSize = minimumPixels(scale()).let { Dimension(it.first, it.second) }
+                window.minimumSize = MINIMUM_WINDOW
                 snapshotFlow { Triple(windowState.placement, windowState.size, windowState.position) }.collect { (placement, size, position) ->
                     if (placement == WindowPlacement.Fullscreen || !size.isSpecified || !position.isSpecified) return@collect
                     if (placement == WindowPlacement.Floating) {
-                        window.minimumSize = minimumPixels(scale()).let { Dimension(it.first, it.second) }
-                        val least = atLeastMinimum(size, scale())
+                        val least = atLeastMinimum(size)
                         if (least != size) {
                             windowState.size = least
                             return@collect
