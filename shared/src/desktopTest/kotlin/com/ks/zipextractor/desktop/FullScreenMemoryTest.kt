@@ -109,21 +109,15 @@ class FullScreenMemoryTest {
         }
     }
 
-    @Test
-    fun minimumWindowSizeHonors480By360DpAcrossScales() {
-        assertEquals(DpSize(600.dp, 450.dp), atLeastMinimum(DpSize(480.dp, 360.dp), 1.25f))
-        assertEquals(DpSize(720.dp, 540.dp), atLeastMinimum(DpSize(480.dp, 360.dp), 1.5f))
-        assertEquals(DpSize(840.dp, 630.dp), atLeastMinimum(DpSize(600.dp, 450.dp), 1.75f))
-        assertEquals(DpSize(960.dp, 720.dp), atLeastMinimum(DpSize(480.dp, 360.dp), 2f))
-        assertEquals(600 to 450, minimumPixels(1.25f))
-    }
-
     // issue: ZE-005
+    // issue: ZE-008
     @Test
-    fun macWindowsUsePointsSoRetinaNeverDoublesTheMinimum() {
-        assertEquals(1f, windowUnitScale("Mac OS X", 2f))
-        assertEquals(DpSize(480.dp, 360.dp), atLeastMinimum(DpSize(300.dp, 200.dp), windowUnitScale("Mac OS X", 2f)))
-        assertEquals(1.25f, windowUnitScale("Windows 11", 1.25f))
-        assertEquals(1f, windowUnitScale("Windows 11", 0.5f))
+    fun theMinimumIs480By360DpAndNoDisplayScaleEnlargesIt() {
+        assertEquals(java.awt.Dimension(480, 360), MINIMUM_WINDOW)
+        assertEquals(DpSize(480.dp, 360.dp), atLeastMinimum(DpSize(480.dp, 360.dp)))
+        assertEquals(DpSize(480.dp, 360.dp), atLeastMinimum(DpSize(300.dp, 200.dp)))
+        assertEquals(DpSize(600.dp, 450.dp), atLeastMinimum(DpSize(600.dp, 450.dp)))
+        val scaled = java.io.File("src/desktopMain").walkTopDown().filter { it.extension == "kt" && "minimumSize" in it.readText() && "defaultTransform" in it.readText() }
+        assertEquals(emptyList(), scaled.toList())
     }
 }
