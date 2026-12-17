@@ -69,6 +69,7 @@ class PackagingConfigTest {
         val releaseYml = File(root, ".github/workflows/release.yml").readText()
         assertTrue(releaseYml.contains("app-name: ks-zipextractor"))
         assertTrue(releaseYml.contains("display-name: Potli Zip"))
-        assertTrue(releaseYml.contains("""self-test: "mac windows""""))
+        // Self-tests run on real devices before the tag, never on GitHub (specs/self-test.md).
+        assertFalse(Regex("""(?m)^\s*self-test:""").containsMatchIn(releaseYml))
     }
 }
