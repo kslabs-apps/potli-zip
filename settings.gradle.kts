@@ -24,6 +24,8 @@ rootProject.name = "ks-zipextractor"
 // from the pinned ks-utility submodule.
 includeBuild("ks-utility/kotlin")
 includeBuild("ks-utility/kotlin/archive-engine")
+// The shared updater's screens (com.ks:utility-app-update-ui).
+includeBuild("ks-utility/kotlin/utility-app-update-ui")
 
 include(":shared")
 include(":desktop:mac", ":desktop:windows")

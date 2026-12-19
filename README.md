@@ -23,7 +23,7 @@ Every release is on the [Releases page](https://github.com/kslabs-apps/potli-zip
 
 **Windows:** run the `.msi` installer. If SmartScreen shows "Windows protected your PC", choose **More info → Run anyway**.
 
-The app checks for updates once a day and shows when a newer version is available. To check by hand, choose **Help → Check for updates** or **Settings → App updates → Check for updates**. Your current version is shown in **Settings → App updates**.
+To look for a new version, choose **Help → Check for updates** or **Settings → Updates → Check for updates**; the app shows what is new and installs it when you choose **Install**. It looks by itself only if you turn on **Check for updates automatically** there (off at first): then at most once every 3 days, when you open the app. Your current version is shown in the same place.
 
 ## First-time setup
 
@@ -41,15 +41,15 @@ There is nothing to set up. Open the app, drop an archive (or non-archive files 
 
 ## Settings
 
-Open **Settings** (the sliders icon at the top right, or **File → Settings** on Windows / the app menu on macOS). Each choice is a drop-down that shows its current value; open it with a click, or with Enter or the Down arrow key, and the chosen value is ticked. A choice applies at once and is remembered.
+Open **Settings** (the sliders icon at the top right, or **File → Settings** on Windows / the app menu on macOS). Each choice, except the switch under Updates, is a drop-down that shows its current value; open it with a click, or with Enter or the Down arrow key, and the chosen value is ticked. A choice applies at once and is remembered.
 - **Appearance → Language:** Same as the system (shown with the language it uses now), English, or हिंदी. Changes the app and its menus at once, without a restart.
 - **Appearance → Theme:** System default (shown with the theme it uses now), Light, or Dark. Changes the window, menus, and Windows title bar at once.
 - **Extraction:** Smart extraction On or Off, Keep original file dates On or Off, and what to do when a file already exists (ask every time, auto-rename, overwrite, or skip).
-- **App updates:** Toggle automatic daily checks and check or install updates manually.
+- **Updates:** check for a new version, and turn the automatic check on or off (off at first).
 
 ## Privacy
 
-Potli Zip has no ads, no analytics, and no crash reporting. Your archives, extracted files, and passwords never leave your computer. **Passwords are never saved to disk.** Preferences (theme, language, extraction defaults, window position, and recent archive paths) stay locally per OS user. The only network request is the optional daily check against GitHub (`api.github.com`) for app updates.
+Potli Zip has no ads, no analytics, and no crash reporting. Your archives, extracted files, and passwords never leave your computer. **Passwords are never saved to disk.** Preferences (theme, language, extraction defaults, window position, and recent archive paths) stay locally per OS user. The only network requests are for app updates: the check you ask for (or turn on), and the download when you choose **Install**. Details are in the [privacy policy](PRIVACY.md).
 
 ## Troubleshooting
 

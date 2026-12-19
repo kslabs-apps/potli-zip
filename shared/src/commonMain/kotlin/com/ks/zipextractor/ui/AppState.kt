@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.ks.utility.appupdate.ui.AppUpdates
 import com.ks.zipextractor.archive.ArchiveGateway
 import com.ks.zipextractor.archive.CancelHandle
 import com.ks.zipextractor.archive.CompressionOption
@@ -35,7 +36,6 @@ import com.ks.zipextractor.settings.setDefaultConflictMode
 import com.ks.zipextractor.settings.setLanguageChoice
 import com.ks.zipextractor.settings.setPreserveMtime
 import com.ks.zipextractor.settings.setSmartExtract
-import com.ks.zipextractor.update.UpdateService
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -302,7 +302,7 @@ class ZipExtractorState(
     val host: PlatformHost,
     private val settings: SettingsStore,
     private val systemLanguages: List<String>,
-    val updates: UpdateService? = null,
+    val updates: AppUpdates? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
     private val clockMs: () -> Long = { System.currentTimeMillis() },
 ) {
@@ -495,6 +495,11 @@ class ZipExtractorState(
             activeTabId = tabs.getOrNull(index.coerceAtMost(tabs.lastIndex))?.id
         }
     }
+
+    /** Something runs, or a question or result waits for an answer: no update is offered over it. */
+    val isBusy: Boolean
+        get() = tabs.any { it.isLoading } || operation != null || createDialog != null ||
+            passwordPrompt != null || conflictPrompt != null || ratioPrompt != null
 
     fun closeAllTabsOnExit() {
         tabs.forEach { it.clearSessionPassword() }

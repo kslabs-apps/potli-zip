@@ -1,11 +1,11 @@
 package com.ks.zipextractor.desktop
 
+import com.ks.zipextractor.FakeUpdates
 import com.ks.zipextractor.archive.RealArchiveGateway
 import com.ks.zipextractor.settings.MemorySettingsStore
 import com.ks.zipextractor.theme.ThemeModeSetting
 import com.ks.zipextractor.ui.PlatformHost
 import com.ks.zipextractor.ui.ZipExtractorState
-import com.ks.zipextractor.update.DevUpdateService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import java.io.File
@@ -42,7 +42,7 @@ class DevAutomationTest {
         host = AutoHost(store),
         settings = store,
         systemLanguages = listOf("en"),
-        updates = DevUpdateService("1.1.0-dev+test"),
+        updates = FakeUpdates(),
         scope = CoroutineScope(Dispatchers.Unconfined),
     )
 

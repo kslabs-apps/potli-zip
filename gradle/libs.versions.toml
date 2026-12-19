@@ -23,7 +23,7 @@ jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 
 # First-party: the ks-utility submodule, included with includeBuild in settings.gradle.kts (no version).
 ks-utility = { module = "com.ks:utility" }
-ks-utility-app-update = { module = "com.ks:utility-app-update" }
+ks-utility-app-update-ui = { module = "com.ks:utility-app-update-ui" }
 ks-utility-lang = { module = "com.ks:utility-lang" }
 ks-utility-theme = { module = "com.ks:utility-theme" }
 ks-utility-selftest = { module = "com.ks:utility-selftest" }

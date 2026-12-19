@@ -118,7 +118,6 @@
   "settings.conflictAutoRename": "अपने आप नाम बदलें",
   "settings.conflictOverwrite": "ओवरराइट करें",
   "settings.conflictSkip": "छोड़ें",
-  "update.devBuild": "अभी जांचा: DEV बिल्ड प्रोडक्शन वर्ज़न नहीं खोजते। अगला DEV बिल्ड खुद इंस्टॉल करें।",
   "error.unsupportedFormat": "{name} का आर्काइव फ़ॉर्मैट सपोर्ट नहीं है।",
   "error.nativeUnavailable": "{platform} पर RAR सपोर्ट उपलब्ध नहीं है ({detail})।",
   "error.unsupportedFeature": "यह आर्काइव फ़ीचर सपोर्ट नहीं है: {feature}।",

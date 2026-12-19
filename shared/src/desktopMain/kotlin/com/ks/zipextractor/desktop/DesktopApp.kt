@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -29,6 +30,7 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.ks.utility.appupdate.UpdateConfirm
 import com.ks.zipextractor.archive.RealArchiveGateway
 import com.ks.zipextractor.resources.Res
 import com.ks.zipextractor.resources.app_name
@@ -158,9 +160,10 @@ fun runDesktopApp(config: DesktopConfig, harness: DesktopHarness? = null) {
         }
         val appHolder = remember { arrayOfNulls<ZipExtractorState>(1) }
         val updater = remember {
-            desktopUpdater(settings) {
-                appHolder[0]?.closeAllTabsOnExit()
-            }
+            desktopUpdater(
+                settings, isBusy = { appHolder[0]?.isBusy == true },
+                beforeQuit = { java.awt.EventQueue.invokeAndWait { appHolder[0]?.closeAllTabsOnExit() } },
+            )
         }
         val app = remember {
             ZipExtractorState(gateway, host, settings, config.systemLanguages, updater).also {
@@ -187,6 +190,12 @@ fun runDesktopApp(config: DesktopConfig, harness: DesktopHarness? = null) {
             onPreviewKeyEvent = remember { windowShortcutHandler(config.ownMenuBar) { menusNow[0] } },
         ) {
             windowRef[0] = window
+            if (harness == null) LaunchedEffect(Unit) {
+                // The first picture is there: a Mac update is kept from now on, and an update may be shown.
+                repeat(2) { withFrameNanos { } }
+                UpdateConfirm.confirmStartup()
+                updater?.onAppOpened()
+            }
 
             // Wire OS DropTarget on the AWT window so Finder/Explorer drops work reliably.
             LaunchedEffect(window) {
@@ -216,7 +225,7 @@ fun runDesktopApp(config: DesktopConfig, harness: DesktopHarness? = null) {
                             devDark.value,
                         )
                     }
-                    combine(snapshotFlow { report() }, app.updates?.status ?: flowOf(null)) { _, _ -> report() }
+                    combine(snapshotFlow { report() }, app.updates?.state ?: flowOf(null)) { _, _ -> report() }
                         .collect { StateReport.write(file, it) }
                 }
             }

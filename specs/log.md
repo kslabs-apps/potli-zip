@@ -1,3 +1,7 @@
+# 2026-12-19
+
+* **Shared updater (next version, 1.3.0):** the app's own updater is replaced by ks-utility v0.33.0's (`com.ks:utility-app-update-ui`): off until turned on, at most one check in 3 days, a pop-up with what is new, the previous Mac version back when a new one cannot start. `dependencies.md`, README and privacy policy changed; `CHANGELOG.md` is new (the pop-up's text comes from it).
+
 # 2026-12-16
 
 * **Visible rename to Potli Zip:** Updated the visible app name to `Potli Zip` (`Potli Zip DEV`), English/Hindi strings, `ks-suite.json`, `release.yml` (`display-name`), and Windows Start Menu group to `KS Labs`, while keeping `com.ks.zipextractor` (`com.ks.zipextractor.dev`), Windows `UpgradeCode`s, settings/data folders, and release file names unchanged (`PackagingConfigTest`).

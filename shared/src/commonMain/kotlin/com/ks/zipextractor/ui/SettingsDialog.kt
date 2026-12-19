@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.ks.utility.appupdate.ui.UpdatesSection
 import com.ks.zipextractor.archive.DefaultConflictMode
 import com.ks.zipextractor.resources.Res
 import com.ks.zipextractor.resources.common_close
@@ -103,7 +104,7 @@ fun SettingsDialog(app: ZipExtractorState) {
                                     Modifier
                                 },
                             ),
-                    ) { UpdateSection(updates) }
+                    ) { UpdatesSection(updates) }
                 }
             }
             VerticalScrollIndicator(scroll, Modifier.align(Alignment.CenterEnd).matchParentSize().wrapContentWidth(Alignment.End).testTag(SETTINGS_SCROLLBAR_TAG))

@@ -25,6 +25,8 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.compose.resources)
             implementation(libs.kotlinx.coroutines.core)
+            // The shared updater: its section in Settings, its pop-up and the installers.
+            api(libs.ks.utility.app.update.ui)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -35,7 +37,6 @@ kotlin {
             dependencies {
                 api(libs.ks.archive.engine)
                 implementation(libs.ks.utility)
-                implementation(libs.ks.utility.app.update)
                 implementation(libs.ks.utility.lang)
                 implementation(libs.ks.utility.theme)
                 implementation(libs.jna)
