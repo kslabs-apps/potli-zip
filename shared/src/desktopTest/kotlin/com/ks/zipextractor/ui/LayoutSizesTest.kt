@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.ks.zipextractor.FakeUpdates
 import com.ks.zipextractor.archive.ArchiveGateway
 import com.ks.zipextractor.archive.CancelHandle
 import com.ks.zipextractor.archive.CompressionOption
@@ -34,7 +35,6 @@ import com.ks.zipextractor.archive.TestSummary
 import com.ks.zipextractor.settings.LanguageChoice
 import com.ks.zipextractor.settings.MemorySettingsStore
 import com.ks.zipextractor.theme.ThemeModeSetting
-import com.ks.zipextractor.update.DevUpdateService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
@@ -139,7 +139,7 @@ class LayoutSizesTest {
             host = UiTestHost(store),
             settings = store,
             systemLanguages = listOf("en"),
-            updates = DevUpdateService("0.1.0-dev+test"),
+            updates = FakeUpdates(),
             scope = CoroutineScope(Dispatchers.Unconfined),
         ).also {
             if (language == "hi") it.chooseLanguage(LanguageChoice.Hindi)

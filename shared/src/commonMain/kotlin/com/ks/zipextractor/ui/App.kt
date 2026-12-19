@@ -30,7 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ks.utility.appupdate.ui.UpdatePopup
 import com.ks.zipextractor.resources.Res
+import com.ks.zipextractor.resources.app_name
 import com.ks.zipextractor.resources.common_settings
 import com.ks.zipextractor.resources.home_tab
 import com.ks.zipextractor.resources.menu_close_tab
@@ -58,6 +60,7 @@ fun ZipExtractorApp(app: ZipExtractorState) {
                 app.createDialog?.let { dlg -> CreateArchiveDialog(app, dlg) }
                 OperationDialogs(app)
                 if (app.showSettings) SettingsDialog(app)
+                app.updates?.let { UpdatePopup(it, stringResource(Res.string.app_name)) }
             }
         }
     }

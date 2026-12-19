@@ -11,6 +11,8 @@ import java.util.concurrent.TimeUnit
 
 /** macOS entry point: system menu bar and Finder "Open With" wired before window creation. */
 fun main(args: Array<String>) {
+    // First of all, so an update that brought this version knows that it starts (the previous app comes back otherwise).
+    if (!DesktopStart.testing) com.ks.utility.appupdate.UpdateConfirm.onStart()
     System.setProperty("apple.laf.useScreenMenuBar", "true")
     System.setProperty("apple.awt.application.name", DesktopVariant.appName)
 

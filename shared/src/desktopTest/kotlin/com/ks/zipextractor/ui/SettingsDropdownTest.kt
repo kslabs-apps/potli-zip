@@ -17,10 +17,10 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import com.ks.zipextractor.FakeUpdates
 import com.ks.zipextractor.archive.ArchiveGateway
 import com.ks.zipextractor.archive.DefaultConflictMode
 import com.ks.zipextractor.settings.MemorySettingsStore
-import com.ks.zipextractor.update.DevUpdateService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import java.lang.reflect.Proxy
@@ -50,7 +50,7 @@ class SettingsDropdownTest {
         host = SettingsHost(store),
         settings = store,
         systemLanguages = languages,
-        updates = DevUpdateService("1.1.0-dev+test"),
+        updates = FakeUpdates(),
         scope = CoroutineScope(Dispatchers.Unconfined),
     )
 
@@ -67,7 +67,8 @@ class SettingsDropdownTest {
             onNodeWithTag(settingChoiceTag("conflict")).assertTextContains("Ask every time")
             for (role in listOf(Role.RadioButton, Role.Switch, Role.Checkbox)) {
                 val left = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, role)).fetchSemanticsNodes()
-                assertTrue(left.isEmpty(), "$role still on the Settings page")
+                // The shared updater's "Check for updates automatically" is the one switch (D67).
+                assertEquals(if (role == Role.Switch) 1 else 0, left.size, "$role on the Settings page")
             }
         }
     }

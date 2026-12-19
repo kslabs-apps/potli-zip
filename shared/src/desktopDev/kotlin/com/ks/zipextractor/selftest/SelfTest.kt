@@ -50,6 +50,7 @@ import com.ks.zipextractor.ui.ProvideLanguage
 import com.ks.zipextractor.ui.ZipExtractorApp
 import com.ks.zipextractor.ui.settingChoiceTag
 import com.ks.zipextractor.ui.settingOptionTag
+import com.ks.zipextractor.update.OLD_UPDATE_KEYS
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import java.awt.Window
@@ -190,7 +191,9 @@ internal class SelfTest(
         expect("recent archives", fixtures.previousRecents, app.recentArchives.map { it.path })
         expect("recent archive still there", listOf(true, false), app.recentArchives.map { it.exists })
         expect("window width", Fixtures.PREVIOUS_WIDTH, ui.window.width)
-        for ((key, value) in fixtures.previousSettings - "window.bounds") expect("saved $key", value, settings.getString(key))
+        for ((key, value) in fixtures.previousSettings - "window.bounds" - OLD_UPDATE_KEYS) expect("saved $key", value, settings.getString(key))
+        for (key in OLD_UPDATE_KEYS) expect("the old updater's $key", null, settings.getString(key))
+        expect("automatic update check", false, app.updates?.state?.value?.automatic)
         // The rest of the test wants the app's own defaults.
         app.setSmartExtractDefault(true)
         app.setPreserveMtimeDefault(true)

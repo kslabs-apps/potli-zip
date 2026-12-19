@@ -10,11 +10,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import com.ks.utility.appupdate.ui.UpdateTags
+import com.ks.zipextractor.FakeUpdates
 import com.ks.zipextractor.archive.ArchiveGateway
 import com.ks.zipextractor.settings.LanguageChoice
 import com.ks.zipextractor.settings.MemorySettingsStore
 import com.ks.zipextractor.theme.ThemeModeSetting
-import com.ks.zipextractor.update.DevUpdateService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import java.lang.reflect.Proxy
@@ -56,12 +57,12 @@ internal fun ComposeUiTest.pick(key: String, id: String) {
 
 @OptIn(ExperimentalTestApi::class)
 class SettingsThemeLanguageTest {
-    private fun state(store: MemorySettingsStore = MemorySettingsStore()) = ZipExtractorState(
+    private fun state(store: MemorySettingsStore = MemorySettingsStore(), updates: FakeUpdates = FakeUpdates()) = ZipExtractorState(
         gateway = noGatewayForTests,
         host = SettingsHost(store),
         settings = store,
         systemLanguages = listOf("en-IN"),
-        updates = DevUpdateService("1.1.0-dev+test"),
+        updates = updates,
         scope = CoroutineScope(Dispatchers.Unconfined),
     )
 
@@ -81,6 +82,25 @@ class SettingsThemeLanguageTest {
                 onNodeWithTag(SETTINGS_APPEARANCE_TAG).performScrollTo().assertIsDisplayed()
                 onNodeWithTag(settingChoiceTag("theme")).performScrollTo().assertIsDisplayed()
                 onNodeWithTag(settingChoiceTag("language")).performScrollTo().assertIsDisplayed()
+            }
+        }
+    }
+
+    @Test
+    fun aNewVersionIsShownOverTheAppAndOnlyInstallInstallsIt() {
+        for (size in listOf(480 to 360, 1080 to 700)) {
+            runDesktopComposeUiTest(width = size.first, height = size.second) {
+                val updates = FakeUpdates(FakeUpdates.news)
+                setContent { ZipExtractorApp(state(updates = updates)) }
+                waitForIdle()
+                onNodeWithTag(UpdateTags.NOT_NOW).assertIsDisplayed().performClick()
+                waitForIdle()
+                onNodeWithTag(UpdateTags.NOT_NOW).assertDoesNotExist()
+                assertEquals(0, updates.installs)
+                updates.showPopup()
+                waitForIdle()
+                onNodeWithTag(UpdateTags.INSTALL).assertIsDisplayed().performClick()
+                assertEquals(1, updates.installs)
             }
         }
     }

@@ -118,7 +118,6 @@
   "settings.conflictAutoRename": "Auto-rename",
   "settings.conflictOverwrite": "Overwrite",
   "settings.conflictSkip": "Skip",
-  "update.devBuild": "Checked just now: DEV builds don't look for production versions. Install the next DEV build by hand.",
   "error.unsupportedFormat": "Unsupported archive format for {name}.",
   "error.nativeUnavailable": "RAR support is unavailable on {platform} ({detail}).",
   "error.unsupportedFeature": "Unsupported archive feature: {feature}.",

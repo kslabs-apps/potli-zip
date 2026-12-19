@@ -1,5 +1,7 @@
 package com.ks.zipextractor.desktop
 
+import com.ks.utility.appupdate.ui.UpdateStep
+import com.ks.utility.appupdate.ui.UpdatesState
 import com.ks.zipextractor.archive.CompressionOption
 import com.ks.zipextractor.archive.ConflictChoice
 import com.ks.zipextractor.archive.ConflictChoiceResult
@@ -8,7 +10,6 @@ import com.ks.zipextractor.archive.GatewayError
 import com.ks.zipextractor.settings.LanguageChoice
 import com.ks.zipextractor.ui.OperationUiState
 import com.ks.zipextractor.ui.ZipExtractorState
-import com.ks.zipextractor.update.UpdateStatus
 import java.io.File
 
 /**
@@ -190,7 +191,7 @@ object DevAutomation {
             "passwordWrongAttempt" to app.passwordPrompt?.isWrongAttempt,
             "conflictPrompt" to app.conflictPrompt?.info?.entryName,
             "ratioPrompt" to app.ratioPrompt?.info?.ratio?.toLong(),
-            "updateStatus" to app.updates?.status?.value?.let(::updateCode),
+            "updateStatus" to app.updates?.state?.value?.let(::updateCode),
             "widthPx" to widthPx,
             "heightPx" to heightPx,
         )
@@ -213,16 +214,16 @@ object DevAutomation {
         is GatewayError.IoError -> "io-error"
     }
 
-    private fun updateCode(status: UpdateStatus): String = when (status) {
-        UpdateStatus.Idle -> "idle"
-        UpdateStatus.Checking -> "checking"
-        UpdateStatus.DevBuild -> "dev-build"
-        is UpdateStatus.UpToDate -> "up-to-date"
-        is UpdateStatus.Available -> "available"
-        is UpdateStatus.NoInstaller -> "no-installer"
-        is UpdateStatus.Downloading -> "downloading"
-        is UpdateStatus.Opened -> "opened"
-        is UpdateStatus.Failed -> "failed"
+    private fun updateCode(state: UpdatesState): String = when (state.step) {
+        UpdateStep.Idle -> if (state.news != null) "available" else "idle"
+        UpdateStep.Checking -> "checking"
+        UpdateStep.DevBuild -> "dev-build"
+        UpdateStep.UpToDate -> "up-to-date"
+        UpdateStep.CouldNotCheck -> "could-not-check"
+        is UpdateStep.Downloading -> "downloading"
+        UpdateStep.NeedsPermission -> "needs-permission"
+        is UpdateStep.Handed -> "opened"
+        is UpdateStep.Failed -> "failed"
     }
 
     private fun value(v: Any?): String = when (v) {
