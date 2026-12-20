@@ -162,7 +162,7 @@ fun runDesktopApp(config: DesktopConfig, harness: DesktopHarness? = null) {
         val updater = remember {
             desktopUpdater(
                 settings, isBusy = { appHolder[0]?.isBusy == true },
-                beforeQuit = { java.awt.EventQueue.invokeAndWait { appHolder[0]?.closeAllTabsOnExit() } },
+                beforeQuit = { closeBeforeQuit { appHolder[0]?.closeAllTabsOnExit() } },
             )
         }
         val app = remember {
