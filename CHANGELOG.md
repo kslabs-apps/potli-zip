@@ -4,6 +4,8 @@ All notable changes to Potli Zip. Versions follow [SemVer](https://semver.org/);
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-20
+
 - **Updates that ask first:** the app looks for a new version only when you press Check for updates, or every 3 days if you turn that on. It shows what is new, and Install or Not now is your choice.
 - **Safer updates on a Mac:** if a new version cannot start, the previous one comes back by itself, and Settings says so.
 - **Smoother updates on Windows:** the app closes before the installer starts, so no file is in use.
