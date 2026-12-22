@@ -39,7 +39,14 @@ val dev = providers.gradleProperty("ksVariant").orNull == "dev"
 
 compose.desktop {
     application {
-        jvmArgs += listOf("-Dzipextractor.version=${rootProject.extra["appVersionName.windows"]}")
+        jvmArgs += listOf(
+            "-Dzipextractor.version=${rootProject.extra["appVersionName.windows"]}",
+            "-XX:+UseG1GC",
+            "-Xms64m",
+            "-Xmx512m",
+            "-XX:MinHeapFreeRatio=20",
+            "-XX:MaxHeapFreeRatio=40",
+        )
         if (dev) jvmArgs += listOf("-Dzipextractor.variant=dev")
         mainClass = "com.ks.zipextractor.windows.MainKt"
         nativeDistributions {
@@ -47,7 +54,7 @@ compose.desktop {
             packageName = if (dev) "Potli Zip DEV" else "Potli Zip"
             packageVersion = installerVersion
             description = "Potli Zip, a fast local-first archive extractor and creator"
-            vendor = "KS-Suite"
+            vendor = "KS Labs"
             modules("java.prefs", "java.desktop", "java.net.http", "jdk.unsupported", "jdk.accessibility", "jdk.crypto.ec")
             windows {
                 menu = true
