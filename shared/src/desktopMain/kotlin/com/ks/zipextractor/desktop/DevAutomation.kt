@@ -224,6 +224,7 @@ object DevAutomation {
         UpdateStep.NeedsPermission -> "needs-permission"
         is UpdateStep.Handed -> "opened"
         is UpdateStep.Failed -> "failed"
+        UpdateStep.Busy -> "busy"
     }
 
     private fun value(v: Any?): String = when (v) {
