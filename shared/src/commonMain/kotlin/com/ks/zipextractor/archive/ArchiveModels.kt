@@ -147,6 +147,7 @@ sealed interface GatewayError {
     data class SuspiciousRatio(val entryPath: String, val ratio: Double) : GatewayError
     data class EntryLimitExceeded(val count: Int, val limit: Int) : GatewayError
     data class TargetExists(val path: String) : GatewayError
+    data class OutOfMemory(val detail: String? = null) : GatewayError
     data object Cancelled : GatewayError
     data class IoError(val detail: String) : GatewayError
 }

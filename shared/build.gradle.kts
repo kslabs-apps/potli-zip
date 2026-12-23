@@ -60,7 +60,11 @@ kotlin {
 
 // The interface tests start AWT, which on macOS makes the test process the active app and takes the
 // keyboard from whoever is working. As a background app it never does.
-tasks.withType<Test>().configureEach { systemProperty("apple.awt.UIElement", "true") }
+tasks.withType<Test>().configureEach {
+    systemProperty("apple.awt.UIElement", "true")
+    // Match desktop app heap (-Xmx1536m) so large-dictionary archive tests run under the real ceiling.
+    maxHeapSize = "1536m"
+}
 
 // ---- Interface text: ks-utility language files -> Compose resources ------------------------------
 val langTool = rootProject.file("ks-utility/typescript/tools/lang.mjs")

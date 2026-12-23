@@ -91,24 +91,26 @@ class RealArchiveGateway : ArchiveGateway {
     ): GatewayResult<GatewayListing> {
         val (source, volCount) = sourceFor(path)
         val token = (cancelHandle as? EngineCancelHandle)?.token
-        return when (val res = ArchiveEngine.list(source, password, token)) {
-            is ArchiveResult.Success -> {
-                val l = res.value
-                GatewayResult.Success(
-                    GatewayListing(
-                        formatId = l.format.id,
-                        entries = l.entries.map(::toGatewayEntry),
-                        totalUncompressedSize = l.totalUncompressedSize,
-                        totalCompressedSize = l.totalCompressedSize,
-                        isHeaderEncrypted = l.isHeaderEncrypted,
-                        hasEncryptedEntries = l.hasEncryptedEntries,
-                        rootTree = toGatewayTree(l.rootTree),
-                        volumeCount = volCount,
-                        warnings = l.warnings.map(::warningLabel),
-                    ),
-                )
+        return runGuardingMemory {
+            when (val res = ArchiveEngine.list(source, password, token)) {
+                is ArchiveResult.Success -> {
+                    val l = res.value
+                    GatewayResult.Success(
+                        GatewayListing(
+                            formatId = l.format.id,
+                            entries = l.entries.map(::toGatewayEntry),
+                            totalUncompressedSize = l.totalUncompressedSize,
+                            totalCompressedSize = l.totalCompressedSize,
+                            isHeaderEncrypted = l.isHeaderEncrypted,
+                            hasEncryptedEntries = l.hasEncryptedEntries,
+                            rootTree = toGatewayTree(l.rootTree),
+                            volumeCount = volCount,
+                            warnings = l.warnings.map(::warningLabel),
+                        ),
+                    )
+                }
+                is ArchiveResult.Failure -> GatewayResult.Failure(toGatewayError(res.error, fileNameOf(path)))
             }
-            is ArchiveResult.Failure -> GatewayResult.Failure(toGatewayError(res.error, fileNameOf(path)))
         }
     }
 
@@ -166,22 +168,24 @@ class RealArchiveGateway : ArchiveGateway {
                 onProgress(OpProgress(p.entriesProcessed, p.totalEntries, p.bytesProcessed, p.totalExpectedBytes, p.currentEntryPath))
             },
         )
-        return when (val res = ArchiveEngine.extract(source, Path.of(destinationDir), options)) {
-            is ArchiveResult.Success -> {
-                val r = res.value
-                GatewayResult.Success(
-                    ExtractSummary(
-                        formatId = r.format.id,
-                        targetDirectory = r.targetDirectory.toString(),
-                        extractedFileCount = r.extractedFiles.size,
-                        skippedUnsafeCount = r.skippedUnsafeEntries.size,
-                        skippedConflictCount = r.skippedConflicts.size,
-                        totalBytesWritten = r.totalBytesWritten,
-                        usedSmartSubfolder = r.smartExtractPlan?.usedSubfolder == true,
-                    ),
-                )
+        return runGuardingMemory {
+            when (val res = ArchiveEngine.extract(source, Path.of(destinationDir), options)) {
+                is ArchiveResult.Success -> {
+                    val r = res.value
+                    GatewayResult.Success(
+                        ExtractSummary(
+                            formatId = r.format.id,
+                            targetDirectory = r.targetDirectory.toString(),
+                            extractedFileCount = r.extractedFiles.size,
+                            skippedUnsafeCount = r.skippedUnsafeEntries.size,
+                            skippedConflictCount = r.skippedConflicts.size,
+                            totalBytesWritten = r.totalBytesWritten,
+                            usedSmartSubfolder = r.smartExtractPlan?.usedSubfolder == true,
+                        ),
+                    )
+                }
+                is ArchiveResult.Failure -> GatewayResult.Failure(toGatewayError(res.error, fileNameOf(path)))
             }
-            is ArchiveResult.Failure -> GatewayResult.Failure(toGatewayError(res.error, fileNameOf(path)))
         }
     }
 
@@ -202,12 +206,14 @@ class RealArchiveGateway : ArchiveGateway {
         val listener = ProgressListener { p ->
             onProgress(OpProgress(p.entriesProcessed, p.totalEntries, p.bytesProcessed, p.totalExpectedBytes, p.currentEntryPath))
         }
-        return when (val res = ArchiveEngine.test(source, password, security, token, listener)) {
-            is ArchiveResult.Success -> {
-                val r = res.value
-                GatewayResult.Success(TestSummary(r.format.id, r.entriesVerified, r.totalBytesVerified))
+        return runGuardingMemory {
+            when (val res = ArchiveEngine.test(source, password, security, token, listener)) {
+                is ArchiveResult.Success -> {
+                    val r = res.value
+                    GatewayResult.Success(TestSummary(r.format.id, r.entriesVerified, r.totalBytesVerified))
+                }
+                is ArchiveResult.Failure -> GatewayResult.Failure(toGatewayError(res.error, fileNameOf(path)))
             }
-            is ArchiveResult.Failure -> GatewayResult.Failure(toGatewayError(res.error, fileNameOf(path)))
         }
     }
 
@@ -249,20 +255,22 @@ class RealArchiveGateway : ArchiveGateway {
                 onProgress(OpProgress(p.entriesProcessed, p.totalEntries, p.bytesProcessed, p.totalExpectedBytes, p.currentEntryPath))
             },
         )
-        return when (val res = ArchiveEngine.create(Path.of(outputPath), engineInputs, options)) {
-            is ArchiveResult.Success -> {
-                val r = res.value
-                GatewayResult.Success(
-                    CreateSummary(
-                        outputPath = r.outputPath.toString(),
-                        formatId = r.format.id,
-                        entryCount = r.entryCount,
-                        totalUncompressedBytes = r.totalUncompressedBytes,
-                        archiveSizeBytes = r.archiveSizeBytes,
-                    ),
-                )
+        return runGuardingMemory {
+            when (val res = ArchiveEngine.create(Path.of(outputPath), engineInputs, options)) {
+                is ArchiveResult.Success -> {
+                    val r = res.value
+                    GatewayResult.Success(
+                        CreateSummary(
+                            outputPath = r.outputPath.toString(),
+                            formatId = r.format.id,
+                            entryCount = r.entryCount,
+                            totalUncompressedBytes = r.totalUncompressedBytes,
+                            archiveSizeBytes = r.archiveSizeBytes,
+                        ),
+                    )
+                }
+                is ArchiveResult.Failure -> GatewayResult.Failure(toGatewayError(res.error, fileNameOf(outputPath)))
             }
-            is ArchiveResult.Failure -> GatewayResult.Failure(toGatewayError(res.error, fileNameOf(outputPath)))
         }
     }
 
@@ -308,20 +316,36 @@ class RealArchiveGateway : ArchiveGateway {
         is ArchiveWarning.GeneralWarning -> w.code
     }
 
-    private fun toGatewayError(err: ArchiveError, nameHint: String): GatewayError = when (err) {
-        is ArchiveError.UnsupportedFormat -> GatewayError.UnsupportedFormat(err.hint ?: nameHint)
-        is ArchiveError.NativeLibraryUnavailable -> GatewayError.NativeLibraryUnavailable(err.platform, err.detail ?: err.format.id)
-        is ArchiveError.UnsupportedFeature -> GatewayError.UnsupportedFeature(err.feature)
-        is ArchiveError.PasswordRequired -> GatewayError.PasswordRequired(err.headerEncrypted, err.entryPath)
-        is ArchiveError.WrongPassword -> GatewayError.WrongPassword(err.entryPath)
-        is ArchiveError.AuthenticationFailed -> GatewayError.WrongPassword(err.entryPath)
-        is ArchiveError.CorruptArchive -> GatewayError.CorruptArchive(err.detail)
-        is ArchiveError.SecurityViolation -> GatewayError.SecurityViolation(err.entryPath, err.reason.name)
-        is ArchiveError.QuotaExceeded -> GatewayError.QuotaExceeded(err.limitBytes, err.entryPath.orEmpty())
-        is ArchiveError.SuspiciousCompressionRatio -> GatewayError.SuspiciousRatio(err.entryPath, err.ratio)
-        is ArchiveError.EntryLimitExceeded -> GatewayError.EntryLimitExceeded(err.entryCount, err.limit)
-        is ArchiveError.TargetExists -> GatewayError.TargetExists(err.targetPath.toString())
-        ArchiveError.Cancelled -> GatewayError.Cancelled
-        is ArchiveError.IoError -> GatewayError.IoError(err.message)
+    private fun toGatewayError(err: ArchiveError, nameHint: String): GatewayError = mapEngineError(err, nameHint)
+}
+
+internal inline fun <T> runGuardingMemory(block: () -> GatewayResult<T>): GatewayResult<T> =
+    try {
+        block()
+    } catch (e: OutOfMemoryError) {
+        GatewayResult.Failure(GatewayError.OutOfMemory(e.message))
     }
+
+internal fun mapEngineError(err: ArchiveError, nameHint: String): GatewayError = when (err) {
+    is ArchiveError.UnsupportedFormat -> GatewayError.UnsupportedFormat(err.hint ?: nameHint)
+    is ArchiveError.NativeLibraryUnavailable -> GatewayError.NativeLibraryUnavailable(err.platform, err.detail ?: err.format.id)
+    is ArchiveError.UnsupportedFeature -> GatewayError.UnsupportedFeature(err.feature)
+    is ArchiveError.PasswordRequired -> GatewayError.PasswordRequired(err.headerEncrypted, err.entryPath)
+    is ArchiveError.WrongPassword -> GatewayError.WrongPassword(err.entryPath)
+    is ArchiveError.AuthenticationFailed -> GatewayError.WrongPassword(err.entryPath)
+    is ArchiveError.CorruptArchive -> {
+        // org.tukaani.xz.MemoryLimitException extends IOException; archive-engine currently maps it to CorruptArchive.
+        if (err.detail.contains("memory would be needed; limit was", ignoreCase = true)) {
+            GatewayError.OutOfMemory(err.detail)
+        } else {
+            GatewayError.CorruptArchive(err.detail)
+        }
+    }
+    is ArchiveError.SecurityViolation -> GatewayError.SecurityViolation(err.entryPath, err.reason.name)
+    is ArchiveError.QuotaExceeded -> GatewayError.QuotaExceeded(err.limitBytes, err.entryPath.orEmpty())
+    is ArchiveError.SuspiciousCompressionRatio -> GatewayError.SuspiciousRatio(err.entryPath, err.ratio)
+    is ArchiveError.EntryLimitExceeded -> GatewayError.EntryLimitExceeded(err.entryCount, err.limit)
+    is ArchiveError.TargetExists -> GatewayError.TargetExists(err.targetPath.toString())
+    ArchiveError.Cancelled -> GatewayError.Cancelled
+    is ArchiveError.IoError -> GatewayError.IoError(err.message)
 }

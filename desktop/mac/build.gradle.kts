@@ -33,7 +33,7 @@ compose.desktop {
             "-Dapple.awt.application.appearance=system",
             "-XX:+UseG1GC",
             "-Xms64m",
-            "-Xmx512m",
+            "-Xmx1536m",
             "-XX:MinHeapFreeRatio=20",
             "-XX:MaxHeapFreeRatio=40",
         )

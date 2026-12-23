@@ -127,6 +127,7 @@
   "error.ratioExceeded": "Stopped due to suspicious compression ratio ({ratio}×) on \"{entry}\".",
   "error.entryLimit": "Archive exceeds the maximum allowed entry count ({count} > {limit}).",
   "error.targetExists": "Destination file already exists: {path}.",
+  "error.outOfMemory": "Not enough memory to process {name}. This archive may use a very large compression dictionary.",
   "error.cancelled": "Operation cancelled. Partial files were cleaned up.",
   "error.io": "File error: {detail}.",
   "error.notFound": "{name} could not be found."
