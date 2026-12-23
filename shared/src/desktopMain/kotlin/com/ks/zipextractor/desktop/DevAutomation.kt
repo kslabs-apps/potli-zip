@@ -210,6 +210,7 @@ object DevAutomation {
         is GatewayError.SuspiciousRatio -> "suspicious-ratio"
         is GatewayError.EntryLimitExceeded -> "entry-limit-exceeded"
         is GatewayError.TargetExists -> "target-exists"
+        is GatewayError.OutOfMemory -> "out-of-memory"
         GatewayError.Cancelled -> "cancelled"
         is GatewayError.IoError -> "io-error"
     }

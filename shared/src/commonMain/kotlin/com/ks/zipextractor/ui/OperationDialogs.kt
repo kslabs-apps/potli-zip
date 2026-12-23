@@ -52,6 +52,7 @@ import com.ks.zipextractor.resources.error_entry_limit
 import com.ks.zipextractor.resources.error_io
 import com.ks.zipextractor.resources.error_native_unavailable
 import com.ks.zipextractor.resources.error_not_found
+import com.ks.zipextractor.resources.error_out_of_memory
 import com.ks.zipextractor.resources.error_quota_exceeded
 import com.ks.zipextractor.resources.error_ratio_exceeded
 import com.ks.zipextractor.resources.error_security_violation
@@ -448,6 +449,7 @@ fun errorText(error: GatewayError, targetName: String): String = when (error) {
     is GatewayError.SuspiciousRatio -> stringResource(Res.string.error_ratio_exceeded, error.ratio.roundToInt(), error.entryPath)
     is GatewayError.EntryLimitExceeded -> stringResource(Res.string.error_entry_limit, error.count, error.limit)
     is GatewayError.TargetExists -> stringResource(Res.string.error_target_exists, error.path)
+    is GatewayError.OutOfMemory -> stringResource(Res.string.error_out_of_memory, targetName)
     GatewayError.Cancelled -> stringResource(Res.string.error_cancelled)
     is GatewayError.IoError -> {
         if (error.detail == "File not found") stringResource(Res.string.error_not_found, targetName)

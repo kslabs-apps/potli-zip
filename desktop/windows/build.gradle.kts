@@ -43,7 +43,7 @@ compose.desktop {
             "-Dzipextractor.version=${rootProject.extra["appVersionName.windows"]}",
             "-XX:+UseG1GC",
             "-Xms64m",
-            "-Xmx512m",
+            "-Xmx1536m",
             "-XX:MinHeapFreeRatio=20",
             "-XX:MaxHeapFreeRatio=40",
         )
