@@ -31,6 +31,11 @@ compose.desktop {
         jvmArgs += listOf(
             "-Dzipextractor.version=${rootProject.extra["appVersionName.mac"]}",
             "-Dapple.awt.application.appearance=system",
+            "-XX:+UseG1GC",
+            "-Xms64m",
+            "-Xmx512m",
+            "-XX:MinHeapFreeRatio=20",
+            "-XX:MaxHeapFreeRatio=40",
         )
         if (dev) jvmArgs += listOf("-Dzipextractor.variant=dev")
         mainClass = "com.ks.zipextractor.mac.MainKt"
@@ -39,7 +44,7 @@ compose.desktop {
             packageName = appName
             packageVersion = installerVersion
             description = "Potli Zip, a fast local-first archive extractor and creator"
-            vendor = "KS-Suite"
+            vendor = "KS Labs"
             modules("java.prefs", "java.desktop", "java.net.http", "jdk.unsupported", "jdk.crypto.ec")
             macOS {
                 bundleID = if (dev) "com.ks.zipextractor.dev" else "com.ks.zipextractor"
