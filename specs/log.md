@@ -1,3 +1,10 @@
+---
+type: Log
+title: Log
+description: Dated log of changes to Potli Zip specifications.
+tags: [log, changelog]
+---
+
 # 2026-12-20
 
 * **Update**: [Issues](issues.md) `ZE-009`: the clean-up before an update ends the app never throws and waits at most 2 seconds, so Install always ends it.

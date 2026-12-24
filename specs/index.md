@@ -23,3 +23,4 @@ okf_version: "0.2"
 
 * [Issues](issues.md) - The ledger of Potli Zip's issues, each with its ID (`ZE-`), when found, fix, and regression test.
 * [Size budgets](budgets.json) - Baseline installer size targets for DEV and release verification.
+* [Log](log.md) - Dated log of changes to Potli Zip specifications.
