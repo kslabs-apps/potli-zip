@@ -30,3 +30,4 @@ Wrap heavy Gradle builds with `../scripts/quiet-build.sh` (16 GB RAM build lock)
 3. **Passwords are never persisted to disk:** Archive passwords stay in memory only.
 4. **Keep all 5 platform folders:** Never delete `.gitkeep` placeholders under `mobile/` or `tv/`.
 5. **OKF specs & DEV self-test:** Add new specs to `specs/index.md` and log edits in `specs/log.md` (`# YYYY-MM-DD`, newest first). Keep `KS_SELFTEST=1` strictly out of production builds (`specs/self-test.md`).
+6. **Testing & round limit (D80):** Every bug gets a small, fast test with its fix. A test round, and the whole suite, takes 20 minutes at most.
