@@ -4,6 +4,11 @@ All notable changes to Potli Zip. Versions follow [SemVer](https://semver.org/);
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-24
+
+- **Large archives:** the memory limit is raised from 512 MB to 1536 MB, and if an archive still exceeds it the app shows a clear message instead of crashing.
+- **Maker name:** updated to KS Labs.
+
 ## [1.3.0] - 2026-12-20
 
 - **Updates that ask first:** the app looks for a new version only when you press Check for updates, or every 3 days if you turn that on. It shows what is new, and Install or Not now is your choice.
