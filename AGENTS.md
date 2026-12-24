@@ -25,7 +25,7 @@ Wrap heavy Gradle builds with `../scripts/quiet-build.sh` (16 GB RAM build lock)
 
 ## Rules Broken Most Often
 
-1. **Author & zero AI attribution (D60):** Commit as `Kumar Sumit <coding.kumarsumit@gmail.com>` with no `Co-authored-by` or AI attribution lines.
+1. **Author & zero AI attribution (D60):** Commit with the git name that is already set, with no Co-authored-by or AI attribution lines.
 2. **Never edit `ks-utility/` here:** `ks-utility` is a git submodule included via `includeBuild("ks-utility/kotlin")` and `includeBuild("ks-utility/kotlin/archive-engine")`.
 3. **Passwords are never persisted to disk:** Archive passwords stay in memory only.
 4. **Keep all 5 platform folders:** Never delete `.gitkeep` placeholders under `mobile/` or `tv/`.
