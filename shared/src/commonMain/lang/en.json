@@ -124,6 +124,7 @@
   "error.corruptArchive": "The archive appears damaged: {detail}.",
   "error.securityViolation": "Blocked unsafe archive path \"{entry}\" ({reason}).",
   "error.quotaExceeded": "Stopped: extracted size exceeded the safety limit ({limit}) at \"{entry}\".",
+  "error.insufficientDiskSpace": "Not enough free disk space: need {required}, {available} available.",
   "error.ratioExceeded": "Stopped due to suspicious compression ratio ({ratio}×) on \"{entry}\".",
   "error.entryLimit": "Archive exceeds the maximum allowed entry count ({count} > {limit}).",
   "error.targetExists": "Destination file already exists: {path}.",

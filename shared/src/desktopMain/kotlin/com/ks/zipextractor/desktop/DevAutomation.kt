@@ -207,6 +207,7 @@ object DevAutomation {
         is GatewayError.CorruptArchive -> "corrupt-archive"
         is GatewayError.SecurityViolation -> "security-violation"
         is GatewayError.QuotaExceeded -> "quota-exceeded"
+        is GatewayError.InsufficientDiskSpace -> "insufficient-disk-space"
         is GatewayError.SuspiciousRatio -> "suspicious-ratio"
         is GatewayError.EntryLimitExceeded -> "entry-limit-exceeded"
         is GatewayError.TargetExists -> "target-exists"

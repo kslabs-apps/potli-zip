@@ -49,6 +49,7 @@ import com.ks.zipextractor.resources.common_open_folder
 import com.ks.zipextractor.resources.error_cancelled
 import com.ks.zipextractor.resources.error_corrupt_archive
 import com.ks.zipextractor.resources.error_entry_limit
+import com.ks.zipextractor.resources.error_insufficient_disk_space
 import com.ks.zipextractor.resources.error_io
 import com.ks.zipextractor.resources.error_native_unavailable
 import com.ks.zipextractor.resources.error_not_found
@@ -446,6 +447,11 @@ fun errorText(error: GatewayError, targetName: String): String = when (error) {
     is GatewayError.CorruptArchive -> stringResource(Res.string.error_corrupt_archive, error.detail)
     is GatewayError.SecurityViolation -> stringResource(Res.string.error_security_violation, error.entryPath, error.reason)
     is GatewayError.QuotaExceeded -> stringResource(Res.string.error_quota_exceeded, formatBytes(error.limitBytes), error.entryPath)
+    is GatewayError.InsufficientDiskSpace -> stringResource(
+        Res.string.error_insufficient_disk_space,
+        formatBytes(error.requiredBytes),
+        formatBytes(error.availableBytes),
+    )
     is GatewayError.SuspiciousRatio -> stringResource(Res.string.error_ratio_exceeded, error.ratio.roundToInt(), error.entryPath)
     is GatewayError.EntryLimitExceeded -> stringResource(Res.string.error_entry_limit, error.count, error.limit)
     is GatewayError.TargetExists -> stringResource(Res.string.error_target_exists, error.path)

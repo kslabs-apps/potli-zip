@@ -144,6 +144,11 @@ sealed interface GatewayError {
     data class CorruptArchive(val detail: String) : GatewayError
     data class SecurityViolation(val entryPath: String, val reason: String) : GatewayError
     data class QuotaExceeded(val limitBytes: Long, val entryPath: String) : GatewayError
+    data class InsufficientDiskSpace(
+        val requiredBytes: Long,
+        val availableBytes: Long,
+        val entryPath: String,
+    ) : GatewayError
     data class SuspiciousRatio(val entryPath: String, val ratio: Double) : GatewayError
     data class EntryLimitExceeded(val count: Int, val limit: Int) : GatewayError
     data class TargetExists(val path: String) : GatewayError
