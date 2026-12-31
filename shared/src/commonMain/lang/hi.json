@@ -124,6 +124,7 @@
   "error.corruptArchive": "आर्काइव खराब लग रहा है: {detail}।",
   "error.securityViolation": "असुरक्षित आर्काइव पाथ \"{entry}\" को रोका गया ({reason})।",
   "error.quotaExceeded": "रोका गया: \"{entry}\" पर निकाला गया डेटा सुरक्षित लिमिट ({limit}) से ज़्यादा हो गया।",
+  "error.insufficientDiskSpace": "डिस्क में पर्याप्त खाली जगह नहीं है: {required} चाहिए, {available} उपलब्ध है।",
   "error.ratioExceeded": "\"{entry}\" पर संदिग्ध कम्प्रेशन रेशियो ({ratio}×) के कारण रोका गया।",
   "error.entryLimit": "आर्काइव में प्रविष्टियों की संख्या अधिकतम लिमिट ({count} > {limit}) से ज़्यादा है।",
   "error.targetExists": "फ़ाइल पहले से मौजूद है: {path}।",

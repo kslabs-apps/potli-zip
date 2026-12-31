@@ -19,11 +19,13 @@ import com.ks.utility.archive.CreateInput
 import com.ks.utility.archive.CreateOptions
 import com.ks.utility.archive.EncryptionMethod
 import com.ks.utility.archive.ExtractOptions
+import com.ks.utility.archive.FreeSpaceProvider
 import com.ks.utility.archive.ProgressListener
 import com.ks.utility.archive.RatioWarningHandler
 import com.ks.utility.archive.SecurityOptions
 import com.ks.zipextractor.ui.matchesSelected
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -161,6 +163,13 @@ class RealArchiveGateway : ArchiveGateway {
             security = SecurityOptions(
                 ratioWarningHandler = RatioWarningHandler { entry, uncomp, comp, ratio ->
                     onRatioWarning(RatioWarningInfo(entry.path, uncomp, comp, ratio))
+                },
+                freeSpaceProvider = FreeSpaceProvider { target ->
+                    try {
+                        Files.getFileStore(target).usableSpace
+                    } catch (_: IOException) {
+                        Long.MAX_VALUE
+                    }
                 },
             ),
             cancellationToken = token,
@@ -333,18 +342,31 @@ internal fun mapEngineError(err: ArchiveError, nameHint: String): GatewayError =
     is ArchiveError.PasswordRequired -> GatewayError.PasswordRequired(err.headerEncrypted, err.entryPath)
     is ArchiveError.WrongPassword -> GatewayError.WrongPassword(err.entryPath)
     is ArchiveError.AuthenticationFailed -> GatewayError.WrongPassword(err.entryPath)
-    is ArchiveError.CorruptArchive -> {
-        // org.tukaani.xz.MemoryLimitException extends IOException; archive-engine currently maps it to CorruptArchive.
-        if (err.detail.contains("memory would be needed; limit was", ignoreCase = true)) {
-            GatewayError.OutOfMemory(err.detail)
-        } else {
-            GatewayError.CorruptArchive(err.detail)
-        }
-    }
+    is ArchiveError.CorruptArchive -> GatewayError.CorruptArchive(err.detail)
     is ArchiveError.SecurityViolation -> GatewayError.SecurityViolation(err.entryPath, err.reason.name)
     is ArchiveError.QuotaExceeded -> GatewayError.QuotaExceeded(err.limitBytes, err.entryPath.orEmpty())
+    is ArchiveError.InsufficientDiskSpace -> GatewayError.InsufficientDiskSpace(
+        requiredBytes = err.requiredBytes,
+        availableBytes = err.availableBytes,
+        entryPath = err.entryPath.orEmpty(),
+    )
     is ArchiveError.SuspiciousCompressionRatio -> GatewayError.SuspiciousRatio(err.entryPath, err.ratio)
     is ArchiveError.EntryLimitExceeded -> GatewayError.EntryLimitExceeded(err.entryCount, err.limit)
+    is ArchiveError.MemoryLimitExceeded -> {
+        val sizes = when {
+            err.requiredKb != null && err.limitKb != null ->
+                "${err.requiredKb} KiB needed; limit ${err.limitKb} KiB"
+            err.requiredKb != null -> "${err.requiredKb} KiB needed"
+            err.limitKb != null -> "limit ${err.limitKb} KiB"
+            else -> null
+        }
+        val detail = when {
+            sizes != null && err.entryPath != null -> "$sizes (${err.entryPath})"
+            sizes != null -> sizes
+            else -> err.entryPath
+        }
+        GatewayError.OutOfMemory(detail)
+    }
     is ArchiveError.TargetExists -> GatewayError.TargetExists(err.targetPath.toString())
     ArchiveError.Cancelled -> GatewayError.Cancelled
     is ArchiveError.IoError -> GatewayError.IoError(err.message)

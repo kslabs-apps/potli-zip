@@ -79,13 +79,49 @@ class LargeDictionaryMemoryTest {
     }
 
     @Test
-    fun tukaaniMemoryLimitExceptionMessageMapsToOutOfMemory() {
-        val raw = ArchiveError.CorruptArchive(
-            "786432 KiB of memory would be needed; limit was 524288 KiB. If the file is not corrupt, consider increasing the memory limit.",
+    fun memoryLimitExceededMapsToOutOfMemory() {
+        val withSizes = ArchiveError.MemoryLimitExceeded(
+            requiredKb = 786432,
+            limitKb = 524288,
+            entryPath = "huge.xz",
         )
-        val mapped = mapEngineError(raw, "huge.xz")
+        val mapped = mapEngineError(withSizes, "huge.xz")
         val err = assertIs<GatewayError.OutOfMemory>(mapped)
-        assertEquals(raw.detail, err.detail)
+        assertEquals("786432 KiB needed; limit 524288 KiB (huge.xz)", err.detail)
+
+        val bare = mapEngineError(ArchiveError.MemoryLimitExceeded(), "huge.xz")
+        val bareErr = assertIs<GatewayError.OutOfMemory>(bare)
+        assertEquals(null, bareErr.detail)
+
+        val corrupt = ArchiveError.CorruptArchive(
+            "786432 KiB of memory would be needed; limit was 524288 KiB.",
+        )
+        val corruptMapped = mapEngineError(corrupt, "huge.xz")
+        val corruptErr = assertIs<GatewayError.CorruptArchive>(corruptMapped)
+        assertEquals(corrupt.detail, corruptErr.detail)
+    }
+
+    @Test
+    fun insufficientDiskSpaceMapsToGatewayError() {
+        val preFlight = ArchiveError.InsufficientDiskSpace(
+            requiredBytes = 5L * 1024 * 1024 * 1024,
+            availableBytes = 1L * 1024 * 1024 * 1024,
+            entryPath = null,
+        )
+        val preFlightMapped = assertIs<GatewayError.InsufficientDiskSpace>(mapEngineError(preFlight, "big.zip"))
+        assertEquals(preFlight.requiredBytes, preFlightMapped.requiredBytes)
+        assertEquals(preFlight.availableBytes, preFlightMapped.availableBytes)
+        assertEquals("", preFlightMapped.entryPath)
+
+        val streaming = ArchiveError.InsufficientDiskSpace(
+            requiredBytes = 2048L,
+            availableBytes = 512L,
+            entryPath = "dir/file.bin",
+        )
+        val streamingMapped = assertIs<GatewayError.InsufficientDiskSpace>(mapEngineError(streaming, "big.zip"))
+        assertEquals(2048L, streamingMapped.requiredBytes)
+        assertEquals(512L, streamingMapped.availableBytes)
+        assertEquals("dir/file.bin", streamingMapped.entryPath)
     }
 
     @Test
