@@ -230,4 +230,32 @@ class LayoutSizesTest {
             }
         }
     }
+
+    @Test
+    fun browserToolbarAdaptsBetween600And900DpInEnglishAndHindi() {
+        for (widthDp in listOf(600, 720, 879, 880, 900)) {
+            for (lang in listOf("en", "hi")) {
+                runDesktopComposeUiTest(width = widthDp, height = 640) {
+                    val state = makeState(lang).also { it.openArchive("/tmp/sample.zip") }
+                    setContent {
+                        Box(Modifier.size(widthDp.dp, 640.dp)) {
+                            ZipExtractorApp(state)
+                        }
+                    }
+                    waitForIdle()
+                    val testLabel = if (lang == "en") "Test Integrity" else "इंटीग्रिटी जांचें"
+                    val newLabel = if (lang == "en") "New Archive" else "नया आर्काइव"
+                    val extractLabel = if (lang == "en") "Extract (Smart)" else "स्मार्ट एक्सट्रैक्ट"
+                    onNodeWithText(extractLabel).assertIsDisplayed()
+                    if (widthDp < 880) {
+                        onNodeWithContentDescription(testLabel).assertIsDisplayed()
+                        onNodeWithContentDescription(newLabel).assertIsDisplayed()
+                    } else {
+                        onNodeWithText(testLabel).assertIsDisplayed()
+                        onNodeWithText(newLabel).assertIsDisplayed()
+                    }
+                }
+            }
+        }
+    }
 }

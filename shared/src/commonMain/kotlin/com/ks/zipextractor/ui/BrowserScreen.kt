@@ -27,16 +27,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -84,11 +90,13 @@ import org.jetbrains.compose.resources.stringResource
 fun BrowserScreen(app: ZipExtractorState, tab: ArchiveTabState) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val widthClass = widthClassOf(maxWidth.value)
+        val collapseSecondary = widthClass != WidthClass.Compact && maxWidth < 880.dp
         Column(Modifier.fillMaxSize()) {
             BrowserToolbar(
                 app = app,
                 tab = tab,
                 compact = widthClass == WidthClass.Compact,
+                collapseSecondary = collapseSecondary,
                 showSidebarToggle = widthClass == WidthClass.Expanded,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
@@ -159,16 +167,19 @@ fun BrowserScreen(app: ZipExtractorState, tab: ArchiveTabState) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun BrowserToolbar(
     app: ZipExtractorState,
     tab: ArchiveTabState,
     compact: Boolean,
+    collapseSecondary: Boolean,
     showSidebarToggle: Boolean,
 ) {
     val hasListing = tab.listing != null
     val hasSelection = tab.selectedPaths.isNotEmpty()
+    val testIntegrityLabel = stringResource(Res.string.browser_test_integrity)
+    val newArchiveLabel = stringResource(Res.string.browser_new_archive)
     val buttonContent: @Composable () -> Unit = {
         Button(
             onClick = { app.extractSmart(tab) },
@@ -177,44 +188,72 @@ private fun BrowserToolbar(
         ) {
             Icon(ZipIcons.Extract, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.browser_extract_smart), maxLines = 1)
+            Text(stringResource(Res.string.browser_extract_smart), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = { app.extractTo(tab) },
             enabled = hasListing,
             shape = RoundedCornerShape(10.dp),
         ) {
-            Text(stringResource(Res.string.browser_extract_to), maxLines = 1)
+            Text(stringResource(Res.string.browser_extract_to), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = { app.extractSelected(tab) },
             enabled = hasListing && hasSelection,
             shape = RoundedCornerShape(10.dp),
         ) {
-            Text(stringResource(Res.string.browser_extract_selected), maxLines = 1)
+            Text(stringResource(Res.string.browser_extract_selected), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        OutlinedButton(
-            onClick = { app.testIntegrity(tab) },
-            enabled = hasListing,
-            shape = RoundedCornerShape(10.dp),
-        ) {
-            Icon(ZipIcons.ShieldCheck, null, Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.browser_test_integrity), maxLines = 1)
-        }
-        OutlinedButton(
-            onClick = { app.openCreateDialog() },
-            shape = RoundedCornerShape(10.dp),
-        ) {
-            Icon(ZipIcons.Plus, null, Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.browser_new_archive), maxLines = 1)
+        if (collapseSecondary) {
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(),
+                tooltip = { PlainTooltip { Text(testIntegrityLabel) } },
+                state = rememberTooltipState(),
+            ) {
+                OutlinedIconButton(
+                    onClick = { app.testIntegrity(tab) },
+                    enabled = hasListing,
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Icon(ZipIcons.ShieldCheck, contentDescription = testIntegrityLabel, modifier = Modifier.size(18.dp))
+                }
+            }
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(),
+                tooltip = { PlainTooltip { Text(newArchiveLabel) } },
+                state = rememberTooltipState(),
+            ) {
+                OutlinedIconButton(
+                    onClick = { app.openCreateDialog() },
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Icon(ZipIcons.Plus, contentDescription = newArchiveLabel, modifier = Modifier.size(18.dp))
+                }
+            }
+        } else {
+            OutlinedButton(
+                onClick = { app.testIntegrity(tab) },
+                enabled = hasListing,
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Icon(ZipIcons.ShieldCheck, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(testIntegrityLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            OutlinedButton(
+                onClick = { app.openCreateDialog() },
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Icon(ZipIcons.Plus, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(newArchiveLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         if (showSidebarToggle) {
             TextButton(onClick = { tab.sidebarExpanded = !tab.sidebarExpanded }) {
                 Icon(ZipIcons.Sidebar, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.browser_toggle_tree), maxLines = 1)
+                Text(stringResource(Res.string.browser_toggle_tree), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
