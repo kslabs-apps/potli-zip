@@ -101,3 +101,7 @@ val checkNatives = registerNativeSidecarCheck("checkPackagedNatives", "createDis
 val checkReleaseNatives = registerNativeSidecarCheck("checkReleasePackagedNatives", "createReleaseDistributable", "compose/binaries/main-release/app")
 tasks.matching { it.name == "packageDmg" }.configureEach { dependsOn(checkNatives) }
 tasks.matching { it.name == "packageReleaseDmg" }.configureEach { dependsOn(checkReleaseNatives) }
+
+// Temurin 25 for the bundled Mac runtime (hardware AES/SHA on Apple silicon) and CDS archive.
+apply(from = rootProject.file("ks-utility/kotlin/desktop/mac-runtime.gradle.kts"))
+apply(from = rootProject.file("ks-utility/kotlin/desktop/class-sharing.gradle.kts"))
