@@ -4,6 +4,14 @@ All notable changes to Potli Zip. Versions follow [SemVer](https://semver.org/);
 
 ## [Unreleased]
 
+## [1.4.1] - 2027-01-01
+
+- **Much faster ZIP files:** creating and extracting ZIP archives now uses multiple processor cores at the same time.
+- **Responsive Hindi toolbar:** on medium and split-screen windows, long Hindi labels stay clean and readable instead of squeezing or wrapping awkwardly.
+- **Smaller Mac app icon:** the macOS app icon is losslessly repacked under 150 KB with no loss in sharpness.
+- **Better handling of huge archives:** archives over 20 GiB are checked against your free disk space instead of hitting a fixed size limit, the desktop apps have more memory headroom (1536 MB) for large compression dictionaries, and low-memory or low-disk-space errors show clear messages.
+- **Release build update:** builds macOS packages on the updated `ks-core v0.42.1` workflow with Temurin 25 (tag `v1.4.0` could not be deleted after its failed macOS build).
+
 ## [1.4.0] - 2026-12-31
 
 - **Much faster ZIP files:** creating and extracting ZIP archives now uses multiple processor cores at the same time.
