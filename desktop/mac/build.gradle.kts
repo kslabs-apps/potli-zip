@@ -102,6 +102,36 @@ val checkReleaseNatives = registerNativeSidecarCheck("checkReleasePackagedNative
 tasks.matching { it.name == "packageDmg" }.configureEach { dependsOn(checkNatives) }
 tasks.matching { it.name == "packageReleaseDmg" }.configureEach { dependsOn(checkReleaseNatives) }
 
+// ULMO (LZMA) produces the smallest read-only disk image; requires macOS 10.15+ (Apple silicon
+// Compose/Temurin 25 requires 11+). Convert jpackage's UDZO image in place before downstream checks.
+fun registerUlmoDmgConversion(taskName: String, dmgSubdir: String) {
+    val dmgDir = layout.buildDirectory.dir(dmgSubdir)
+    tasks.matching { it.name == taskName }.configureEach {
+        doLast {
+            if (!System.getProperty("os.name").startsWith("Mac")) return@doLast
+            val dmgs = dmgDir.get().asFile.listFiles { f -> f.isFile && f.extension == "dmg" }.orEmpty()
+            check(dmgs.isNotEmpty()) { "No .dmg produced under ${dmgDir.get().asFile}" }
+            for (dmg in dmgs) {
+                val tmp = File(dmg.parentFile, "${dmg.nameWithoutExtension}.ulmo.tmp.dmg")
+                tmp.delete()
+                val convert = ProcessBuilder("hdiutil", "convert", dmg.path, "-format", "ULMO", "-ov", "-o", tmp.path)
+                    .redirectErrorStream(true).start()
+                val convertOut = convert.inputStream.bufferedReader().readText()
+                check(convert.waitFor() == 0) { "hdiutil convert -format ULMO failed for ${dmg.name}:\n$convertOut" }
+                val verify = ProcessBuilder("hdiutil", "verify", "-quiet", tmp.path)
+                    .redirectErrorStream(true).start()
+                val verifyOut = verify.inputStream.bufferedReader().readText()
+                check(verify.waitFor() == 0) { "hdiutil verify failed for ${tmp.name}:\n$verifyOut" }
+                check(tmp.renameTo(dmg) || (dmg.delete() && tmp.renameTo(dmg))) { "Could not replace ${dmg.name} with ULMO image" }
+                logger.lifecycle("Converted ${dmg.name} to ULMO (${dmg.length()} bytes)")
+            }
+        }
+    }
+}
+
+registerUlmoDmgConversion("packageDmg", "compose/binaries/main/dmg")
+registerUlmoDmgConversion("packageReleaseDmg", "compose/binaries/main-release/dmg")
+
 // Temurin 25 for the bundled Mac runtime (hardware AES/SHA on Apple silicon) and CDS archive.
 apply(from = rootProject.file("ks-utility/kotlin/desktop/mac-runtime.gradle.kts"))
 apply(from = rootProject.file("ks-utility/kotlin/desktop/class-sharing.gradle.kts"))
