@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlin.concurrent.Volatile
 import com.ks.utility.appupdate.ui.AppUpdates
 import com.ks.zipextractor.archive.ArchiveGateway
 import com.ks.zipextractor.archive.CancelHandle
@@ -79,7 +80,28 @@ class ArchiveTabState(
     val archivePath: String,
     val displayName: String,
 ) {
-    var listing: GatewayListing? by mutableStateOf(null)
+    /** Cache key for [visibleRows]; comparing this is O(1) instead of scanning all archive entries. */
+    data class VisibleRowsKey(
+        val entriesVersion: Int,
+        val currentFolder: String,
+        val filterQuery: String,
+        val sortColumn: SortColumn,
+        val sortAscending: Boolean,
+    )
+
+    private class ListingSnapshot(val version: Int, val listing: GatewayListing?)
+    private class VisibleRowsCache(val key: VisibleRowsKey, val rows: List<BrowserRow>)
+
+    private var listingSnapshot by mutableStateOf(ListingSnapshot(0, null))
+    val entriesVersion: Int get() = listingSnapshot.version
+    var listing: GatewayListing?
+        get() = listingSnapshot.listing
+        set(value) {
+            val current = listingSnapshot
+            if (current.listing !== value) {
+                listingSnapshot = ListingSnapshot(current.version + 1, value)
+            }
+        }
     var isLoading: Boolean by mutableStateOf(true)
     var loadError: GatewayError? by mutableStateOf(null)
     var currentFolder: String by mutableStateOf("")
@@ -88,6 +110,13 @@ class ArchiveTabState(
     var sortAscending: Boolean by mutableStateOf(true)
     var selectedPaths: Set<String> by mutableStateOf(emptySet())
     var sidebarExpanded: Boolean by mutableStateOf(true)
+
+    @Volatile
+    private var visibleRowsCache: VisibleRowsCache? = null
+
+    @Volatile
+    internal var visibleRowsComputeCount: Int = 0
+        private set
 
     // Ephemeral in-memory password for the lifetime of this tab ONLY; never saved to disk.
     private var sessionPassword: CharArray? = null
@@ -116,9 +145,35 @@ class ArchiveTabState(
         return result
     }
 
-    fun visibleRows(): List<BrowserRow> {
-        val currentListing = listing ?: return emptyList()
-        val q = filterQuery.trim()
+    fun visibleRowsKey(): VisibleRowsKey = VisibleRowsKey(
+        entriesVersion = entriesVersion,
+        currentFolder = currentFolder,
+        filterQuery = filterQuery.trim(),
+        sortColumn = sortColumn,
+        sortAscending = sortAscending,
+    )
+
+    fun cachedVisibleRowsOrNull(key: VisibleRowsKey): List<BrowserRow>? =
+        visibleRowsCache?.takeIf { it.key == key }?.rows
+
+    fun visibleRows(): List<BrowserRow> = visibleRowsFor(visibleRowsKey())
+
+    /** Returns cached rows for [key], or computes and caches them from the matching listing snapshot. */
+    fun visibleRowsFor(key: VisibleRowsKey): List<BrowserRow> {
+        cachedVisibleRowsOrNull(key)?.let { return it }
+        val snap = listingSnapshot
+        val currentListing = snap.listing ?: return emptyList()
+        if (snap.version != key.entriesVersion) return emptyList()
+        val computed = computeVisibleRows(currentListing, key)
+        if (listingSnapshot.version == key.entriesVersion) {
+            visibleRowsCache = VisibleRowsCache(key, computed)
+            visibleRowsComputeCount++
+        }
+        return computed
+    }
+
+    private fun computeVisibleRows(currentListing: GatewayListing, key: VisibleRowsKey): List<BrowserRow> {
+        val q = key.filterQuery
         val rawRows = if (q.isNotEmpty()) {
             currentListing.entries
                 .filter { it.path.contains(q, ignoreCase = true) }
@@ -138,7 +193,7 @@ class ArchiveTabState(
                     )
                 }
         } else {
-            val prefix = if (currentFolder.isBlank()) "" else "${currentFolder.trim('/')}/"
+            val prefix = if (key.currentFolder.isBlank()) "" else "${key.currentFolder.trim('/')}/"
             val folderBuckets = linkedMapOf<String, BrowserRow>()
             val fileRows = mutableListOf<BrowserRow>()
             for (entry in currentListing.entries) {
@@ -195,16 +250,21 @@ class ArchiveTabState(
         val comparator = Comparator<BrowserRow> { a, b ->
             // Keep directories grouped first for clear archive browsing.
             if (a.isDirectory != b.isDirectory) return@Comparator if (a.isDirectory) -1 else 1
-            val cmp = when (sortColumn) {
-                SortColumn.NAME -> a.name.lowercase().compareTo(b.name.lowercase())
+            val cmp = when (key.sortColumn) {
+                SortColumn.NAME -> a.name.compareTo(b.name, ignoreCase = true)
                 SortColumn.SIZE -> a.uncompressedSize.compareTo(b.uncompressedSize)
                 SortColumn.COMPRESSED -> a.compressedSize.compareTo(b.compressedSize)
                 SortColumn.RATIO -> ratioValue(a).compareTo(ratioValue(b))
                 SortColumn.MODIFIED -> (a.lastModifiedEpochMs ?: 0L).compareTo(b.lastModifiedEpochMs ?: 0L)
             }
-            if (sortAscending) cmp else -cmp
+            if (key.sortAscending) cmp else -cmp
         }
         return rawRows.sortedWith(comparator)
+    }
+
+    companion object {
+        /** Archives at or above this entry count filter/sort off the UI thread. */
+        const val LARGE_ARCHIVE_OFFLOAD_THRESHOLD = 1_000
     }
 
     private fun ratioValue(row: BrowserRow): Double {

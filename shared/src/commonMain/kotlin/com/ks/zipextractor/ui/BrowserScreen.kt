@@ -46,7 +46,10 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -475,7 +478,33 @@ private fun EntryTable(
     widthClass: WidthClass,
     modifier: Modifier = Modifier,
 ) {
-    val rows = tab.visibleRows()
+    val rowsKey = tab.visibleRowsKey()
+    val cachedRows = tab.cachedVisibleRowsOrNull(rowsKey)
+    val entryCount = tab.listing?.entries?.size ?: 0
+    val shouldOffload = cachedRows == null && entryCount >= ArchiveTabState.LARGE_ARCHIVE_OFFLOAD_THRESHOLD
+    val rows: List<BrowserRow>
+    val isComputingRows: Boolean
+    if (cachedRows != null) {
+        rows = cachedRows
+        isComputingRows = false
+    } else if (!shouldOffload) {
+        rows = remember(tab, rowsKey) { tab.visibleRowsFor(rowsKey) }
+        isComputingRows = false
+    } else {
+        val asyncResult by produceState<Pair<ArchiveTabState.VisibleRowsKey, List<BrowserRow>>?>(
+            initialValue = null,
+            key1 = tab,
+            key2 = rowsKey,
+        ) {
+            val computed = withContext(Dispatchers.Default) {
+                tab.visibleRowsFor(rowsKey)
+            }
+            value = rowsKey to computed
+        }
+        val matched = asyncResult?.takeIf { it.first == rowsKey }?.second
+        rows = matched ?: emptyList()
+        isComputingRows = matched == null
+    }
     val allVisibleSelected = rows.isNotEmpty() && rows.all { it.fullPath in tab.selectedPaths }
     val compact = widthClass == WidthClass.Compact
     val showExtendedCols = widthClass == WidthClass.Expanded
@@ -537,7 +566,11 @@ private fun EntryTable(
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
 
-        if (rows.isEmpty()) {
+        if (isComputingRows) {
+            Box(Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(modifier = Modifier.size(28.dp))
+            }
+        } else if (rows.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                 Text(
                     if (tab.filterQuery.isNotBlank()) stringResource(Res.string.browser_no_matches, tab.filterQuery)

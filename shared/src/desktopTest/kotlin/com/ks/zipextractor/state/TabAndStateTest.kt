@@ -33,7 +33,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 private object FakeHost : PlatformHost {
@@ -346,5 +348,69 @@ class TabAndStateTest {
         assertEquals(listOf("/tmp/Photos.zip"), createCalls)
         assertEquals("overwritten", existingFiles["/tmp/Photos.zip"])
         assertIs<OperationUiState.CompletedCreate>(app.operation)
+    }
+
+    // issue: ZE-012
+    @Test
+    fun visibleRowsIsMemoizedByKeyAndRecomputesOnlyOnRelevantChanges() {
+        val app = makeApp()
+        app.openArchive("/tmp/a.zip")
+        val tab = assertNotNull(app.activeTab)
+
+        val first = tab.visibleRows()
+        val second = tab.visibleRows()
+        assertSame(first, second, "unchanged state must reuse the cached visibleRows list")
+        assertEquals(1, tab.visibleRowsComputeCount)
+
+        // Unrelated UI state changes must not invalidate the cached rows.
+        tab.toggleSelect(first.first().fullPath)
+        tab.sidebarExpanded = !tab.sidebarExpanded
+        assertSame(first, tab.visibleRows(), "selection/sidebar changes must not recompute visibleRows")
+        assertEquals(1, tab.visibleRowsComputeCount)
+
+        // Whitespace-only difference in filterQuery trims to the same key.
+        tab.filterQuery = "   "
+        assertSame(first, tab.visibleRows(), "whitespace-only filterQuery must reuse cached rows")
+        assertEquals(1, tab.visibleRowsComputeCount)
+
+        // Relevant changes invalidate the cache and return updated rows.
+        tab.currentFolder = "docs"
+        val docsRows = tab.visibleRows()
+        assertNotSame(first, docsRows)
+        assertEquals(listOf("alpha.txt", "zebra.txt"), docsRows.map { it.name })
+        assertSame(docsRows, tab.visibleRows())
+        assertEquals(2, tab.visibleRowsComputeCount)
+
+        tab.toggleSort(SortColumn.SIZE)
+        val sortedBySize = tab.visibleRows()
+        assertNotSame(docsRows, sortedBySize)
+        assertSame(sortedBySize, tab.visibleRows())
+        assertEquals(3, tab.visibleRowsComputeCount)
+
+        tab.toggleSort(SortColumn.SIZE)
+        val sortedBySizeAsc = tab.visibleRows()
+        assertNotSame(sortedBySize, sortedBySizeAsc)
+        assertEquals(listOf("zebra.txt", "alpha.txt"), sortedBySizeAsc.map { it.name })
+        assertEquals(4, tab.visibleRowsComputeCount)
+
+        tab.filterQuery = "root"
+        val filtered = tab.visibleRows()
+        assertEquals(listOf("root.md"), filtered.map { it.name })
+        assertSame(filtered, tab.visibleRows())
+        assertEquals(5, tab.visibleRowsComputeCount)
+
+        // Replacing listing invalidates cache via entriesVersion.
+        tab.filterQuery = ""
+        tab.currentFolder = ""
+        val beforeNewListing = tab.visibleRows()
+        assertEquals(6, tab.visibleRowsComputeCount)
+        val oldListing = assertNotNull(tab.listing)
+        tab.listing = oldListing.copy(
+            entries = oldListing.entries + GatewayArchiveEntry("added.txt", "added.txt", false, 10, 5, 4000L),
+        )
+        val afterNewListing = tab.visibleRows()
+        assertNotSame(beforeNewListing, afterNewListing)
+        assertTrue(afterNewListing.any { it.name == "added.txt" })
+        assertEquals(7, tab.visibleRowsComputeCount)
     }
 }
