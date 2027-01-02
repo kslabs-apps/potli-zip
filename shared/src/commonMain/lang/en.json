@@ -105,6 +105,8 @@
   "create.outputLabel": "Save archive as",
   "create.browseOutput": "Browse…",
   "create.action": "Create",
+  "create.overwriteTitle": "Archive already exists",
+  "create.overwriteBody": "\"{name}\" already exists at {path}. Replace it?",
   "settings.appearance": "Appearance",
   "settings.extraction": "Extraction",
   "settings.on": "On",

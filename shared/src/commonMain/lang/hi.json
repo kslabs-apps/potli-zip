@@ -105,6 +105,8 @@
   "create.outputLabel": "आर्काइव कहां सेव करें",
   "create.browseOutput": "चुनें…",
   "create.action": "बनाएं",
+  "create.overwriteTitle": "आर्काइव पहले से मौजूद है",
+  "create.overwriteBody": "\"{name}\" पहले से {path} पर मौजूद है। क्या इसे बदलें?",
   "settings.appearance": "दिखावट",
   "settings.extraction": "एक्सट्रैक्शन",
   "settings.on": "चालू",

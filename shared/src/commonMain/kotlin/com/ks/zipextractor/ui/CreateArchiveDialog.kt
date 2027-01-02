@@ -63,7 +63,10 @@ import com.ks.zipextractor.resources.create_level_fast
 import com.ks.zipextractor.resources.create_level_normal
 import com.ks.zipextractor.resources.create_no_inputs
 import com.ks.zipextractor.resources.create_output_label
+import com.ks.zipextractor.resources.create_overwrite_body
+import com.ks.zipextractor.resources.create_overwrite_title
 import com.ks.zipextractor.resources.create_title
+import com.ks.zipextractor.resources.prompt_conflict_overwrite
 import com.ks.zipextractor.resources.prompt_password_hide
 import com.ks.zipextractor.resources.prompt_password_label
 import com.ks.zipextractor.resources.prompt_password_show
@@ -217,6 +220,7 @@ fun CreateArchiveDialog(app: ZipExtractorState, dlg: CreateDialogState) {
                     onValueChange = {
                         dlg.outputPath = it
                         dlg.outputManuallyEdited = true
+                        dlg.pendingOverwritePath = null
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
@@ -241,4 +245,30 @@ fun CreateArchiveDialog(app: ZipExtractorState, dlg: CreateDialogState) {
             }
         },
     )
+
+    dlg.pendingOverwritePath?.let { targetPath ->
+        AlertDialog(
+            onDismissRequest = app::cancelCreateOverwrite,
+            title = { Text(stringResource(Res.string.create_overwrite_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        Res.string.create_overwrite_body,
+                        app.gateway.fileNameOf(targetPath).ifBlank { targetPath },
+                        targetPath,
+                    ),
+                )
+            },
+            confirmButton = {
+                Button(onClick = app::confirmCreateOverwrite) {
+                    Text(stringResource(Res.string.prompt_conflict_overwrite), fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = app::cancelCreateOverwrite) {
+                    Text(stringResource(Res.string.common_cancel))
+                }
+            },
+        )
+    }
 }
