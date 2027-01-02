@@ -1,0 +1,69 @@
+{
+  "app": "ks-zipextractor",
+  "repo": "kslabs-apps/potli-zip",
+  "renamedFrom": "KS ZipExtractor",
+  "submodules": true,
+  "cargo": {
+    "lock": "ks-utility/rust/Cargo.lock",
+    "manifest": "ks-utility/rust/Cargo.toml",
+    "cleanOwn": false
+  },
+  "gradle": { "isolatedHome": true },
+  "files": {
+    "mac": {
+      "prod": "ks-zipextractor-v{version}-macos-arm64.dmg",
+      "dev": "ks-zipextractor-dev-{version}-macos-arm64.dmg"
+    },
+    "windows": {
+      "prod": "ks-zipextractor-v{version}-windows-x64.msi",
+      "dev": "ks-zipextractor-dev-{version}-windows-x64.msi"
+    }
+  },
+  "mac": {
+    "bundle": {
+      "prod": "desktop/mac/build/compose/binaries/main-release/app/Potli Zip.app",
+      "dev": "desktop/mac/build/compose/binaries/main/app/Potli Zip DEV.app"
+    },
+    "installed": "/Applications/Potli Zip.app",
+    "firstSigned": {
+      "version": "1.4.2",
+      "previousVersion": "1.3.0",
+      "reason": "1.3.0 was ad hoc signed before suite certificate signing started"
+    }
+  },
+  "steps": {
+    "compile": [
+      {
+        "run": ["sh", "scripts/mac/build-app.sh", ":desktop:mac:createReleaseDistributable", "{version}", "prod"],
+        "platform": "mac",
+        "variant": "prod"
+      },
+      {
+        "run": ["sh", "scripts/mac/build-app.sh", ":desktop:mac:createDistributable", "{version}", "dev"],
+        "platform": "mac",
+        "variant": "dev"
+      },
+      {
+        "run": ["./gradlew.bat", "--no-daemon", ":desktop:windows:packageReleaseMsi", "-PversionName={version}", "-PksVariant=prod"],
+        "platform": "windows",
+        "variant": "prod"
+      },
+      {
+        "run": ["./gradlew.bat", "--no-daemon", ":desktop:windows:packageMsi", "-PversionName={version}", "-PksVariant=dev"],
+        "platform": "windows",
+        "variant": "dev"
+      }
+    ],
+    "mac.sign": [
+      { "run": ["sh", "scripts/mac/sign-app.sh", "{bundle}", "{identity}", "scripts/mac/entitlements.plist"], "rehearse": true },
+      { "run": ["sh", "scripts/mac/verify-signed.sh", "{bundle}", "{identity}"], "rehearse": true }
+    ],
+    "mac.package": [
+      { "run": ["sh", "scripts/mac/make-dmg.sh", "{bundle}", "{file}"] }
+    ],
+    "windows.package": [
+      { "run": ["sh", "-c", "cp desktop/windows/build/compose/binaries/main-release/msi/*.msi \"$1\"", "_", "{file}"], "variant": "prod" },
+      { "run": ["sh", "-c", "cp desktop/windows/build/compose/binaries/main/msi/*.msi \"$1\"", "_", "{file}"], "variant": "dev" }
+    ]
+  }
+}

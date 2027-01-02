@@ -1,11 +1,14 @@
 name: Release
 
-# The release workflow is shared by every KS-Suite Kotlin app and lives in ks-utility
-# (specs/release-workflow.md there). This file wires Potli Zip's macOS and Windows targets.
+# Potli Zip desktop release workflow (macOS Apple Silicon + Windows x64).
 #
-#   Tag push vMAJOR.MINOR.PATCH   Builds signed macOS .dmg and Windows .msi, checks size budgets
-#                                 and built versions, and publishes the GitHub Release.
-#   Manual run (rehearsal / DEV)  Builds and checks everything for the version given; never publishes.
+#   Default (KS_BUILD_PLACE=own)   Mac and Windows packages are built on our own M5 Mac and
+#                                  Windows PC via release-build.mjs + release-build.json and
+#                                  uploaded as a draft (0 GitHub compile jobs). GitHub checks,
+#                                  approves, verifies the draft, signs SHA256SUMS, and publishes
+#                                  via own-release-publish.yml.
+#   Fallback / B12 metadata seed   When KS_BUILD_PLACE != 'own' or write-verification-metadata=true,
+#                                  delegates to kotlin-app-release.yml@release.
 
 on:
   push:
@@ -26,6 +29,11 @@ on:
         required: false
         default: ""
         type: string
+      write-verification-metadata:
+        description: "DEV builds only: generate and upload merged 3-OS gradle/verification-metadata.xml (D45/B12)."
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -35,7 +43,84 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && !inputs.production-commit }}
 
 jobs:
+  # ---- Own-computer build path (default: KS_BUILD_PLACE == 'own', 0 GitHub compile jobs) ---------
+  version:
+    if: >-
+      ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && (vars.KS_BUILD_PLACE || 'own') == 'own'
+      && !inputs.write-verification-metadata }}
+    permissions:
+      contents: read
+      actions: read
+    uses: kslabs-apps/ks-core/.github/workflows/tauri-app-release-check.yml@release
+    with:
+      version: ${{ inputs.version }}
+      platform: ${{ inputs.platform || 'all' }}
+      production-commit: ${{ inputs.production-commit }}
+      platforms: "mac windows"
+      changelog: "CHANGELOG.md"
+      ci-workflow: "ci.yml"
+
+  approve:
+    needs: version
+    if: >-
+      ${{ !cancelled()
+      && (vars.KS_BUILD_PLACE || 'own') == 'own'
+      && !inputs.write-verification-metadata
+      && needs.version.result == 'success' }}
+    permissions:
+      contents: read
+    uses: kslabs-apps/ks-core/.github/workflows/tauri-app-release-approve.yml@release
+    with:
+      variant: ${{ needs.version.outputs.variant }}
+      platform: ${{ needs.version.outputs.platform }}
+    secrets: inherit
+
+  proofs:
+    needs: version
+    if: >-
+      ${{ !cancelled()
+      && (vars.KS_BUILD_PLACE || 'own') == 'own'
+      && !inputs.write-verification-metadata
+      && needs.version.result == 'success' }}
+    permissions:
+      contents: read
+      actions: read
+      statuses: read
+    uses: kslabs-apps/ks-core/.github/workflows/release-proofs.yml@release
+    with:
+      platforms: "mac windows"
+      variant: ${{ needs.version.outputs.variant }}
+      target-sha: ${{ needs.version.outputs.production-commit || github.sha }}
+      ci-workflow: "ci.yml"
+
+  publish-own:
+    needs: [version, approve, proofs]
+    if: >-
+      ${{ !cancelled()
+      && (vars.KS_BUILD_PLACE || 'own') == 'own'
+      && !inputs.write-verification-metadata
+      && needs.version.result == 'success'
+      && needs.approve.result == 'success'
+      && needs.proofs.result == 'success' }}
+    permissions:
+      contents: write
+      statuses: read
+    secrets: inherit
+    uses: kslabs-apps/ks-core/.github/workflows/own-release-publish.yml@release
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+      version: ${{ needs.version.outputs.version }}
+      platform: ${{ needs.version.outputs.platform }}
+      rehearsal: ${{ needs.version.outputs.rehearsal == 'true' }}
+      ks-utility: ${{ needs.version.outputs.ks-utility }}
+      renamed-from: "KS ZipExtractor"
+
+  # ---- Shared Kotlin release workflow (GitHub-hosted fallback or B12 verification metadata) ------
   release:
+    if: >-
+      ${{ (vars.KS_BUILD_PLACE || 'own') != 'own'
+      || inputs.write-verification-metadata == true }}
     # Shared release workflow pinned to ks-utility @release for production releases.
     uses: kslabs-apps/ks-core/.github/workflows/kotlin-app-release.yml@release
     permissions:
@@ -46,6 +131,7 @@ jobs:
       version: ${{ inputs.version }}
       platform: ${{ inputs.platform || 'all' }}
       production-commit: ${{ inputs.production-commit }}
+      write-verification-metadata: ${{ inputs.write-verification-metadata || false }}
       app-name: ks-zipextractor
       display-name: Potli Zip
       renamed-from: "KS ZipExtractor"

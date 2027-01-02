@@ -41,7 +41,7 @@
   "browser.colName": "नाम",
   "browser.colSize": "साइज़",
   "browser.colCompressed": "कम्प्रेस्ड",
-  "browser.colRatio": "रेशियो",
+  "browser.colRatio": "बचत %",
   "browser.colModified": "बदलाव की तारीख",
   "browser.colEncryption": "सुरक्षा",
   "browser.encrypted": "एन्क्रिप्टेड",
