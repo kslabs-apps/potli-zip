@@ -25,6 +25,14 @@ import com.ks.zipextractor.archive.OpProgress
 import com.ks.zipextractor.archive.RatioWarningInfo
 import com.ks.zipextractor.archive.TestSummary
 import com.ks.zipextractor.archive.classifyDroppedPaths
+import com.ks.zipextractor.ledger.IssueLedger
+import com.ks.zipextractor.ledger.LedgerFaultCode
+import com.ks.zipextractor.ledger.LedgerNoteKind
+import com.ks.zipextractor.ledger.NoOpIssueLedger
+import com.ks.zipextractor.ledger.NoteSubmitResult
+import com.ks.zipextractor.ledger.faultJournalEnabled
+import com.ks.zipextractor.ledger.setFaultJournalEnabled
+import com.ks.zipextractor.ledger.toLedgerFaultCode
 import com.ks.zipextractor.settings.ExtractionPreferences
 import com.ks.zipextractor.settings.LanguageChoice
 import com.ks.zipextractor.settings.RecentArchives
@@ -305,6 +313,7 @@ class ZipExtractorState(
     val updates: AppUpdates? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
     private val clockMs: () -> Long = { System.currentTimeMillis() },
+    val ledger: IssueLedger = NoOpIssueLedger,
 ) {
     var languageChoice by mutableStateOf(settings.languageChoice())
         private set
@@ -317,6 +326,9 @@ class ZipExtractorState(
     val systemLanguage: String get() = resolveLanguage(LanguageChoice.System, systemLanguages)
 
     var extractionPrefs by mutableStateOf(settings.extractionPreferences())
+        private set
+
+    var faultJournalEnabled by mutableStateOf(settings.faultJournalEnabled())
         private set
 
     val tabs = mutableStateListOf<ArchiveTabState>()
@@ -359,6 +371,21 @@ class ZipExtractorState(
     fun setDefaultConflictMode(mode: DefaultConflictMode) {
         settings.setDefaultConflictMode(mode)
         extractionPrefs = extractionPrefs.copy(defaultConflictMode = mode)
+    }
+
+    fun updateFaultJournalEnabled(enabled: Boolean) {
+        settings.setFaultJournalEnabled(enabled)
+        ledger.setFaultJournalEnabled(enabled)
+        faultJournalEnabled = enabled
+    }
+
+    fun submitLedgerNote(kind: LedgerNoteKind, text: String): NoteSubmitResult {
+        val screenId = when {
+            showSettings -> "settings"
+            activeTabId != null -> "browser"
+            else -> "home"
+        }
+        return ledger.submitUserNote(kind, text, screenId)
     }
 
     fun refreshRecents() {
@@ -412,6 +439,7 @@ class ZipExtractorState(
     fun openArchive(path: String) {
         val name = gateway.fileNameOf(path).ifBlank { path }
         if (!gateway.pathExists(path)) {
+            ledger.recordFault(LedgerFaultCode.SOURCE_MISSING_OR_CHANGED)
             noticeError = GatewayError.IoError("File not found") to name
             refreshRecents()
             return
@@ -469,6 +497,7 @@ class ZipExtractorState(
                             },
                         )
                     } else {
+                        err.toLedgerFaultCode()?.let(ledger::recordFault)
                         tab.isLoading = false
                         tab.loadError = err
                         noticeError = err to tab.displayName
@@ -631,6 +660,7 @@ class ZipExtractorState(
                             onCancel = { passwordPrompt = null },
                         )
                     } else {
+                        err.toLedgerFaultCode()?.let(ledger::recordFault)
                         operation = OperationUiState.Failed(err, tab.displayName)
                     }
                 }
@@ -697,6 +727,7 @@ class ZipExtractorState(
                             onCancel = { passwordPrompt = null },
                         )
                     } else {
+                        err.toLedgerFaultCode()?.let(ledger::recordFault)
                         operation = OperationUiState.Failed(err, tab.displayName)
                     }
                 }
@@ -823,7 +854,10 @@ class ZipExtractorState(
             pwChars?.fill('\u0000')
             operation = when (res) {
                 is GatewayResult.Success -> OperationUiState.CompletedCreate(res.value)
-                is GatewayResult.Failure -> OperationUiState.Failed(res.error, name)
+                is GatewayResult.Failure -> {
+                    res.error.toLedgerFaultCode()?.let(ledger::recordFault)
+                    OperationUiState.Failed(res.error, name)
+                }
             }
         }
     }
