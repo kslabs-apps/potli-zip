@@ -32,6 +32,8 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.ks.utility.appupdate.UpdateConfirm
 import com.ks.zipextractor.archive.RealArchiveGateway
+import com.ks.zipextractor.ledger.LocalLedger
+import com.ks.zipextractor.ledger.NoOpIssueLedger
 import com.ks.zipextractor.resources.Res
 import com.ks.zipextractor.resources.app_name
 import com.ks.zipextractor.resources.browser_extract_selected
@@ -165,8 +167,19 @@ fun runDesktopApp(config: DesktopConfig, harness: DesktopHarness? = null) {
                 beforeQuit = { closeBeforeQuit { appHolder[0]?.closeAllTabsOnExit() } },
             )
         }
+        val ledger = remember {
+            if (harness != null) {
+                NoOpIssueLedger
+            } else {
+                LocalLedger(
+                    ledgerDir = LocalLedger.resolveLedgerDir(DesktopVariant.supportDir().toPath()),
+                    settings = settings,
+                    appVersion = desktopAppVersion(),
+                )
+            }
+        }
         val app = remember {
-            ZipExtractorState(gateway, host, settings, config.systemLanguages, updater).also {
+            ZipExtractorState(gateway, host, settings, config.systemLanguages, updater, ledger = ledger).also {
                 appHolder[0] = it
             }
         }

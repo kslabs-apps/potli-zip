@@ -37,6 +37,7 @@ kotlin {
             dependencies {
                 api(libs.ks.archive.engine)
                 implementation(libs.ks.utility)
+                implementation(libs.ks.utility.journal)
                 implementation(libs.ks.utility.lang)
                 implementation(libs.ks.utility.theme)
                 implementation(libs.jna)

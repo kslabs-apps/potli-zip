@@ -12,8 +12,10 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +32,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.ks.utility.appupdate.ui.UpdatesSection
 import com.ks.zipextractor.archive.DefaultConflictMode
+import com.ks.zipextractor.ledger.LedgerNoteKind
+import com.ks.zipextractor.ledger.NoteSubmitResult
 import com.ks.zipextractor.resources.Res
 import com.ks.zipextractor.resources.common_close
 import com.ks.zipextractor.resources.common_language
@@ -48,6 +52,19 @@ import com.ks.zipextractor.resources.settings_conflict_overwrite
 import com.ks.zipextractor.resources.settings_conflict_prompt
 import com.ks.zipextractor.resources.settings_conflict_skip
 import com.ks.zipextractor.resources.settings_extraction
+import com.ks.zipextractor.resources.settings_fault_journal
+import com.ks.zipextractor.resources.settings_fault_journal_hint
+import com.ks.zipextractor.resources.settings_ledger_title
+import com.ks.zipextractor.resources.settings_note_empty
+import com.ks.zipextractor.resources.settings_note_failed
+import com.ks.zipextractor.resources.settings_note_kind
+import com.ks.zipextractor.resources.settings_note_kind_bug
+import com.ks.zipextractor.resources.settings_note_kind_idea
+import com.ks.zipextractor.resources.settings_note_kind_ux_polish
+import com.ks.zipextractor.resources.settings_note_placeholder
+import com.ks.zipextractor.resources.settings_note_save
+import com.ks.zipextractor.resources.settings_note_saved
+import com.ks.zipextractor.resources.settings_note_secret_rejected
 import com.ks.zipextractor.resources.settings_off
 import com.ks.zipextractor.resources.settings_on
 import com.ks.zipextractor.resources.settings_preserve_mtime
@@ -61,6 +78,9 @@ const val SETTINGS_SCROLL_TAG = "settings-scroll"
 const val SETTINGS_SCROLLBAR_TAG = "settings-scrollbar"
 const val SETTINGS_LANGUAGE_TAG = "settings-language"
 const val SETTINGS_APPEARANCE_TAG = "settings-appearance"
+const val SETTINGS_NOTE_INPUT_TAG = "settings-note-input"
+const val SETTINGS_NOTE_SAVE_TAG = "settings-note-save"
+const val SETTINGS_NOTE_STATUS_TAG = "settings-note-status"
 
 @Composable
 fun SettingsDialog(app: ZipExtractorState) {
@@ -91,6 +111,9 @@ fun SettingsDialog(app: ZipExtractorState) {
 
                 HorizontalDivider(Modifier.padding(vertical = 14.dp))
                 ExtractionDefaultsSection(app)
+
+                HorizontalDivider(Modifier.padding(vertical = 14.dp))
+                DiagnosticsAndNotesSection(app)
 
                 app.updates?.let { updates ->
                     HorizontalDivider(Modifier.padding(vertical = 14.dp))
@@ -231,4 +254,92 @@ private fun ExtractionDefaultsSection(app: ZipExtractorState) {
         selectedId = prefs.defaultConflictMode.saved,
         onSelect = { id -> app.setDefaultConflictMode(DefaultConflictMode.entries.first { it.saved == id }) },
     )
+}
+
+@Composable
+private fun DiagnosticsAndNotesSection(app: ZipExtractorState) {
+    Text(
+        stringResource(Res.string.settings_ledger_title),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
+    val onOff = listOf(
+        SettingOption("on", stringResource(Res.string.settings_on)),
+        SettingOption("off", stringResource(Res.string.settings_off)),
+    )
+    SettingChoiceRow(
+        key = "fault-journal",
+        expanded = app.settingsOpenChoice == "fault-journal",
+        onExpandedChange = { app.settingsOpenChoice = if (it) "fault-journal" else null },
+        label = stringResource(Res.string.settings_fault_journal),
+        hint = stringResource(Res.string.settings_fault_journal_hint),
+        options = onOff,
+        selectedId = if (app.faultJournalEnabled) "on" else "off",
+        onSelect = { app.updateFaultJournalEnabled(it == "on") },
+    )
+
+    var noteKind by remember { mutableStateOf(LedgerNoteKind.BUG) }
+    var noteText by remember { mutableStateOf("") }
+    var noteResult by remember { mutableStateOf<NoteSubmitResult?>(null) }
+
+    SettingChoiceRow(
+        key = "note-kind",
+        expanded = app.settingsOpenChoice == "note-kind",
+        onExpandedChange = { app.settingsOpenChoice = if (it) "note-kind" else null },
+        label = stringResource(Res.string.settings_note_kind),
+        options = listOf(
+            SettingOption(LedgerNoteKind.BUG.wireName, stringResource(Res.string.settings_note_kind_bug)),
+            SettingOption(LedgerNoteKind.UX_POLISH.wireName, stringResource(Res.string.settings_note_kind_ux_polish)),
+            SettingOption(LedgerNoteKind.IDEA.wireName, stringResource(Res.string.settings_note_kind_idea)),
+        ),
+        selectedId = noteKind.wireName,
+        onSelect = { id -> noteKind = LedgerNoteKind.entries.first { it.wireName == id } },
+    )
+    OutlinedTextField(
+        value = noteText,
+        onValueChange = {
+            noteText = it
+            if (noteResult != null) noteResult = null
+        },
+        placeholder = { Text(stringResource(Res.string.settings_note_placeholder)) },
+        minLines = 2,
+        maxLines = 3,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .testTag(SETTINGS_NOTE_INPUT_TAG),
+    )
+    Button(
+        onClick = {
+            val result = app.submitLedgerNote(noteKind, noteText)
+            noteResult = result
+            if (result == NoteSubmitResult.SAVED) noteText = ""
+        },
+        modifier = Modifier
+            .padding(top = 8.dp)
+            .testTag(SETTINGS_NOTE_SAVE_TAG),
+    ) {
+        Text(stringResource(Res.string.settings_note_save))
+    }
+    noteResult?.let { result ->
+        val message = stringResource(
+            when (result) {
+                NoteSubmitResult.SAVED -> Res.string.settings_note_saved
+                NoteSubmitResult.EMPTY -> Res.string.settings_note_empty
+                NoteSubmitResult.REJECTED_SECRET -> Res.string.settings_note_secret_rejected
+                NoteSubmitResult.FAILED -> Res.string.settings_note_failed
+            },
+        )
+        val color = if (result == NoteSubmitResult.SAVED) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.error
+        }
+        Text(
+            message,
+            style = MaterialTheme.typography.bodySmall,
+            color = color,
+            modifier = Modifier.padding(top = 4.dp).testTag(SETTINGS_NOTE_STATUS_TAG),
+        )
+    }
 }
