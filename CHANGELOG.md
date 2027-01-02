@@ -4,6 +4,14 @@ All notable changes to Potli Zip. Versions follow [SemVer](https://semver.org/);
 
 ## [Unreleased]
 
+## [1.4.2] - 2027-01-02
+
+- **Safer archive creation (`ZE-010`):** suggests the first free filename (such as `Photos (2).zip`) when creating an archive and asks for confirmation before overwriting an existing file after extension normalization.
+- **Origin mark preservation (`ZE-011`):** keeps OS origin marks (`com.apple.quarantine` on macOS, `Zone.Identifier` on Windows) on files extracted from internet-downloaded archives (`ks-core v0.44.4`).
+- **Faster large-archive browsing (`ZE-012`):** memoizes visible rows with an O(1) key and moves filtering and sorting for archives with 1,000 or more entries off the UI thread.
+- **Offline issue ledger:** adds the local-first issue ledger in Settings and records real archive faults offline without sending data anywhere.
+- **Release pipeline:** builds Mac and Windows desktop releases on our own computers by default (`release-build.json`) and wires the 3-OS Gradle verification-metadata workflow input (`B12`).
+
 ## [1.4.1] - 2027-01-01
 
 - **Much faster ZIP files:** creating and extracting ZIP archives now uses multiple processor cores at the same time.
