@@ -299,6 +299,7 @@ class CreateDialogState(
     var encryptHeaders: Boolean by mutableStateOf(true)
     var outputPath: String by mutableStateOf(initialOutputPath)
     var outputManuallyEdited: Boolean by mutableStateOf(false)
+    var pendingOverwritePath: String? by mutableStateOf(null)
 
     fun clearSensitive() {
         password = ""
@@ -735,6 +736,23 @@ class ZipExtractorState(
         }
     }
 
+    private fun nextFreeOutputPath(parent: String?, base: String, extension: String): String {
+        val firstName = "$base$extension"
+        val firstPath = if (parent != null) gateway.joinPath(parent, firstName) else firstName
+        if (!gateway.pathExists(firstPath)) return firstPath
+        var n = 2
+        while (n < 10_000) {
+            val candidate = "$base ($n)$extension"
+            val path = if (parent != null) gateway.joinPath(parent, candidate) else candidate
+            if (!gateway.pathExists(path)) return path
+            n++
+        }
+        return firstPath
+    }
+
+    private fun defaultBaseName(item: CreateSourceItem): String =
+        if (item.isDirectory) item.displayName else item.displayName.substringBeforeLast('.').ifBlank { item.displayName }
+
     fun openCreateDialog(prefillPaths: List<String> = emptyList()) {
         val items = prefillPaths
             .distinct()
@@ -749,9 +767,7 @@ class ZipExtractorState(
         val first = items.firstOrNull()
         val suggestedOutput = if (first != null) {
             val parent = gateway.parentOf(first.sourcePath)
-            val base = if (first.isDirectory) first.displayName else first.displayName.substringBeforeLast('.').ifBlank { first.displayName }
-            val fileName = "$base${CreateFormatOption.ZIP.extension}"
-            if (parent != null) gateway.joinPath(parent, fileName) else fileName
+            nextFreeOutputPath(parent, defaultBaseName(first), CreateFormatOption.ZIP.extension)
         } else {
             ""
         }
@@ -782,23 +798,24 @@ class ZipExtractorState(
         if (dlg.outputPath.isBlank() && dlg.inputs.isNotEmpty()) {
             val first = dlg.inputs.first()
             val parent = gateway.parentOf(first.sourcePath)
-            val base = if (first.isDirectory) first.displayName else first.displayName.substringBeforeLast('.').ifBlank { first.displayName }
-            val fileName = "$base${dlg.format.extension}"
-            dlg.outputPath = if (parent != null) gateway.joinPath(parent, fileName) else fileName
+            dlg.outputPath = nextFreeOutputPath(parent, defaultBaseName(first), dlg.format.extension)
         }
     }
 
     fun updateCreateFormat(dlg: CreateDialogState, newFormat: CreateFormatOption) {
         dlg.format = newFormat
+        dlg.pendingOverwritePath = null
         if (!newFormat.supportsEncryption) {
             dlg.password = ""
         }
         if (dlg.outputPath.isNotBlank() && !dlg.outputManuallyEdited) {
             val dir = gateway.parentOf(dlg.outputPath)
-            val name = gateway.fileNameOf(dlg.outputPath)
-            val stem = gateway.stripArchiveExtension(name).ifBlank { "archive" }
-            val updatedName = "$stem${newFormat.extension}"
-            dlg.outputPath = if (dir != null) gateway.joinPath(dir, updatedName) else updatedName
+            val stem = if (dlg.inputs.isNotEmpty()) {
+                defaultBaseName(dlg.inputs.first())
+            } else {
+                gateway.stripArchiveExtension(gateway.fileNameOf(dlg.outputPath)).ifBlank { "archive" }
+            }
+            dlg.outputPath = nextFreeOutputPath(dir, stem, newFormat.extension)
         }
     }
 
@@ -808,6 +825,7 @@ class ZipExtractorState(
             if (chosen != null) {
                 dlg.outputPath = chosen
                 dlg.outputManuallyEdited = true
+                dlg.pendingOverwritePath = null
             }
         }
     }
@@ -815,13 +833,41 @@ class ZipExtractorState(
     fun submitCreateArchive() {
         val dlg = createDialog ?: return
         if (dlg.inputs.isEmpty() || dlg.outputPath.isBlank() || activeOpJob?.isActive == true) return
+        val format = dlg.format
+        val rawOutput = dlg.outputPath.trim()
+        val outputPath = if (rawOutput.lowercase().endsWith(format.extension)) rawOutput else "$rawOutput${format.extension}"
+        if (gateway.pathExists(outputPath)) {
+            dlg.pendingOverwritePath = outputPath
+            return
+        }
+        launchCreateArchive(dlg, outputPath)
+    }
+
+    fun confirmCreateOverwrite() {
+        val dlg = createDialog ?: return
+        val pending = dlg.pendingOverwritePath ?: return
+        if (dlg.inputs.isEmpty() || dlg.outputPath.isBlank() || activeOpJob?.isActive == true) return
+        val format = dlg.format
+        val rawOutput = dlg.outputPath.trim()
+        val outputPath = if (rawOutput.lowercase().endsWith(format.extension)) rawOutput else "$rawOutput${format.extension}"
+        if (pending != outputPath) {
+            dlg.pendingOverwritePath = if (gateway.pathExists(outputPath)) outputPath else null
+            return
+        }
+        launchCreateArchive(dlg, outputPath)
+    }
+
+    fun cancelCreateOverwrite() {
+        createDialog?.pendingOverwritePath = null
+    }
+
+    private fun launchCreateArchive(dlg: CreateDialogState, outputPath: String) {
         val inputsSnapshot = dlg.inputs.toList()
         val format = dlg.format
         val level = dlg.compression
-        val rawOutput = dlg.outputPath.trim()
-        val outputPath = if (rawOutput.lowercase().endsWith(format.extension)) rawOutput else "$rawOutput${format.extension}"
         val pwChars = dlg.password.takeIf { format.supportsEncryption && it.isNotEmpty() }?.toCharArray()
         val encryptHeaders = dlg.encryptHeaders && format == CreateFormatOption.SEVEN_Z && pwChars != null
+        dlg.pendingOverwritePath = null
         dlg.clearSensitive()
         createDialog = null
 

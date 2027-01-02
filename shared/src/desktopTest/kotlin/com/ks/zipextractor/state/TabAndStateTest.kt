@@ -282,4 +282,69 @@ class TabAndStateTest {
         assertEquals(3, gateway.conflictCalls)
         assertIs<OperationUiState.CompletedExtract>(app.operation)
     }
+
+    // issue: ZE-010
+    @Test
+    fun createDialogSuggestsFirstFreeNameAndRequiresConfirmationBeforeOverwrite() = runTest {
+        val existingFiles = linkedMapOf("/tmp/Photos.zip" to "original-photos-zip")
+        val createCalls = mutableListOf<String>()
+        val gateway = object : ArchiveGateway by FakeGateway() {
+            override fun pathExists(path: String) =
+                path in setOf("/tmp/Photos", "/tmp/Photos (2).zip", "/tmp/existing.zip") || path in existingFiles
+            override fun isDirectory(path: String) = path == "/tmp/Photos"
+            override suspend fun create(
+                outputPath: String,
+                inputs: List<CreateSourceItem>,
+                format: CreateFormatOption,
+                level: CompressionOption,
+                password: CharArray?,
+                encryptSevenZipHeaders: Boolean,
+                cancelHandle: CancelHandle?,
+                onProgress: (OpProgress) -> Unit,
+            ): GatewayResult<CreateSummary> {
+                createCalls += outputPath
+                existingFiles[outputPath] = "overwritten"
+                return GatewayResult.Success(CreateSummary(outputPath, format.id, inputs.size, 10, 5))
+            }
+        }
+        val app = ZipExtractorState(gateway, FakeHost, MemorySettingsStore(), listOf("en"), scope = CoroutineScope(Dispatchers.Unconfined))
+
+        // When Photos.zip and Photos (2).zip exist, default suggestion picks Photos (3).zip
+        app.openCreateDialog(listOf("/tmp/Photos"))
+        val dlg = assertNotNull(app.createDialog)
+        assertEquals("/tmp/Photos (3).zip", dlg.outputPath)
+
+        // Switching format without manual edit also picks a free name
+        existingFiles["/tmp/Photos.7z"] = "existing-7z"
+        app.updateCreateFormat(dlg, CreateFormatOption.SEVEN_Z)
+        assertEquals("/tmp/Photos (2).7z", dlg.outputPath)
+
+        // Typing a path WITHOUT extension must check existence AFTER extension normalization
+        app.updateCreateFormat(dlg, CreateFormatOption.ZIP)
+        dlg.outputPath = "/tmp/Photos"
+        dlg.outputManuallyEdited = true
+        app.submitCreateArchive()
+
+        // Existing output must stay unchanged and dialog remains open waiting for confirmation
+        assertEquals(emptyList(), createCalls)
+        assertEquals("original-photos-zip", existingFiles["/tmp/Photos.zip"])
+        assertNotNull(app.createDialog)
+        assertEquals("/tmp/Photos.zip", app.createDialog?.pendingOverwritePath)
+
+        // Cancelling confirmation leaves file untouched and keeps dialog open
+        app.cancelCreateOverwrite()
+        assertEquals(emptyList(), createCalls)
+        assertEquals("original-photos-zip", existingFiles["/tmp/Photos.zip"])
+        assertNull(app.createDialog?.pendingOverwritePath)
+
+        // Submitting again asks again; only explicit confirm overwrites
+        app.submitCreateArchive()
+        assertEquals("/tmp/Photos.zip", app.createDialog?.pendingOverwritePath)
+        assertEquals("original-photos-zip", existingFiles["/tmp/Photos.zip"])
+
+        app.confirmCreateOverwrite()
+        assertEquals(listOf("/tmp/Photos.zip"), createCalls)
+        assertEquals("overwritten", existingFiles["/tmp/Photos.zip"])
+        assertIs<OperationUiState.CompletedCreate>(app.operation)
+    }
 }
